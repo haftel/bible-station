@@ -26,6 +26,11 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   - Thumb-friendly horizontal mode switcher for 5 memory modes (Vanish, Blanks, Word Choice, 1st Letter, Type 1st).
   - Touch-optimized interaction design (16px inputs to prevent iOS browser zoom, 44px+ touch targets, seamless mobile virtual keyboard typing, and celebration dismiss).
   - Local storage persistence to automatically save and restore the last practiced verse across visits.
+- **📖 Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker (currently unlisted from the main navbar for testing) featuring:
+  - **Pre-Reading Chapter Guides**: Concise chapter summary and historical context before reading any of the 1,189 chapters.
+  - **Dual Reading Modes**: Toggle seamlessly between **Verse-by-Verse** (one verse per page, bottom progress bar, arrow buttons + Left/Right keyboard navigation) and **Full Chapter** reading, with verse bookmarking in both modes.
+  - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.
+  - **Cross-Device Sync (Supabase)**: Instant local storage persistence with optional Supabase account sync across computers and phones.
 
 ---
 
@@ -70,6 +75,7 @@ bible-station/
 │   │   ├── DevotionalsView.vue   # Devotionals feed
 │   │   ├── MemoryView.vue        # 6-mode interactive scripture memorizer
 │   │   ├── PhoneMemoryView.vue   # Dedicated mobile web app scripture memorizer (/memory/mobile)
+│   │   ├── ThroughTheBibleView.vue # Through the Bible reading tracker (/throughthebible)
 │   │   └── VersesForFeelingsView.vue # Categorized verses by emotion
 │   ├── App.vue                   # Root application component
 │   └── main.js                   # Application entrypoint
@@ -120,6 +126,17 @@ npm run build
 # Locally preview the production build
 npm run preview
 ```
+
+---
+
+### Cross-Device Sync Setup (Optional — Through the Bible)
+
+To sync `/throughthebible` progress, read-through counts, and bookmarks across your computers and phone:
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** in Supabase and run the contents of [`supabase/schema.sql`](supabase/schema.sql).
+3. Copy your Project URL and `anon` public key from **Project Settings → API**:
+   - For local development, create a `.env.local` file with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+   - For GitHub Pages deployment, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as **Repository Secrets** in GitHub (**Settings → Secrets and variables → Actions**).
 
 ---
 

@@ -4,6 +4,7 @@ import DevotionalsView from '@/views/DevotionalsView.vue'
 import MemoryView from '@/views/MemoryView.vue'
 import PhoneMemoryView from '@/views/PhoneMemoryView.vue'
 import VersesForFeelingsView from '@/views/VersesForFeelingsView.vue'
+import ThroughTheBibleView from '@/views/ThroughTheBibleView.vue'
 
 const isMobileDevice = () => {
   if (typeof window === 'undefined') return false
@@ -57,6 +58,12 @@ const routes = [
     name: 'VersesForFeelings',
     component: VersesForFeelingsView,
     meta: { title: 'Scripture for Every Season - Bible Station' }
+  },
+  {
+    path: '/throughthebible',
+    name: 'ThroughTheBible',
+    component: ThroughTheBibleView,
+    meta: { title: 'Through the Bible - Bible Station' }
   },
   {
     path: '/:pathMatch(.*)*',

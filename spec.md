@@ -20,12 +20,16 @@ graph TD
     RouterView --> Memory["MemoryView.vue (/memory)"]
     RouterView --> PhoneMemory["PhoneMemoryView.vue (/memory/mobile)"]
     RouterView --> Feelings["VersesForFeelingsView.vue (/verses-for-feelings)"]
+    RouterView --> ThroughBible["ThroughTheBibleView.vue (/throughthebible)"]
     
     Devotionals -.-> DevData["src/data/devotionalsData.js"]
     Feelings -.-> FeelData["src/data/feelingsWheelData.js"]
     Memory -.-> MemoryEngine["useScriptureMemory Composable"]
     PhoneMemory -.-> MemoryEngine
-    MemoryEngine -.-> BibleAPI["Local NIV JSONs & bolls.life API"]
+    ThroughBible -.-> TtbEngine["useThroughTheBible Composable"]
+    MemoryEngine -.-> BibleAPI["src/utils/bibleApi.js (Local NIV & bolls.life)"]
+    TtbEngine -.-> BibleAPI
+    TtbEngine -.-> SupabaseSync["Supabase Sync (optional)"]
 ```
 
 ### Key Technical Specs
@@ -268,6 +272,26 @@ graph TD
     5. **Type First Letters**: Word-level first-letter challenge with "Show Next Word" hint button, error flash, and completion victory banner.
 - **Local Storage Persistence**:
   - Automatically caches the user's active verse reference, translation, and mode into `localStorage` (`biblestation_phone_memory_v1`), allowing seamless resumption when re-opening the web app from a mobile home screen bookmark.
+
+### 4.6 Through the Bible View (`/throughthebible` -> `src/views/ThroughTheBibleView.vue`)
+- **Navigation Visibility**: Intentionally omitted from `Navbar.vue` while in testing; accessible directly at `/throughthebible`.
+- **Top Status Bar**:
+  - Always displays the **"Number of read-throughs"** status counter (`readThroughCount`).
+  - Translation selector sharing the exact 13 translations and APIs (`src/utils/bibleApi.js`) used by the Scripture Memorizer.
+  - Bookmarks drawer button, Cross-Device Sync button (`SyncAccountModal.vue`), and "Edit Progress" button.
+- **Interactive Bible Progress Dashboard**:
+  - Overall Bible progress bar (`%`, `X / 1,189 chapters`, `Y / 66 books`), Old Testament / New Testament split bars, and "Continue Reading" button pointing to the next unread chapter.
+  - Filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, search input) with per-book progress bars and expandable chapter grids to open any chapter or toggle individual chapters/books read.
+- **Onboarding Wizard (`src/components/ThroughTheBibleOnboarding.vue`)**:
+  - Appears on first visit (`!onboarded`), asking how many times the user has read through the Bible and allowing them to check off books or expand each book's menu to check off individual chapters.
+- **Chapter Guide & Dual-Mode Reader (`src/components/ChapterReaderModal.vue`)**:
+  - **Pre-Reading Digest**: Displays the chapter's **Summary** and **Historical Context** (lazy-loaded from `public/data/chapter-guides/<BOOK_ID>.json`) before reading.
+  - **Reader Mode Toggle**: Allows switching anytime between **Verse-by-Verse** (one verse per page, bottom chapter progress bar, Previous/Next arrow buttons, Left/Right arrow key navigation) and **Full Chapter** (scrollable full-chapter view).
+  - **Bookmarking**: Users can bookmark/unbookmark any verse in either mode and manage saved verses in `src/components/BookmarksDrawer.vue`.
+- **Completion Celebration Pop-up**:
+  - Triggered when all 1,189 chapters (66 books) are completed, displaying *"Congratulations! You have completed your read-through of the Bible!"*, *"Times read: [N]"*, and a **"Read Again"** button that increments `readThroughCount` and resets current progress.
+- **Cross-Device Sync (`src/utils/supabaseClient.js`, `supabase/schema.sql`)**:
+  - Persists immediately to `localStorage` (`bible_station_ttb_v1`) and syncs automatically to Supabase (`through_the_bible_progress` table with RLS) when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured and the user is signed in.
 
 ---
 

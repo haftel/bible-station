@@ -1,0 +1,32 @@
+-- Supabase setup for Bible Station: Through the Bible cross-device sync
+-- Run this in your Supabase project's SQL Editor.
+
+create table if not exists public.through_the_bible_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  read_through_count integer not null default 0,
+  completed_chapters jsonb not null default '{}'::jsonb,
+  bookmarks jsonb not null default '[]'::jsonb,
+  selected_translation text not null default 'niv2011',
+  reader_mode text not null default 'verse',
+  last_read jsonb default null,
+  onboarded boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.through_the_bible_progress enable row level security;
+
+create policy "Users can view own progress"
+  on public.through_the_bible_progress
+  for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own progress"
+  on public.through_the_bible_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own progress"
+  on public.through_the_bible_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
