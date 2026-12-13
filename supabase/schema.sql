@@ -15,6 +15,8 @@ create table if not exists public.through_the_bible_progress (
 
 alter table public.through_the_bible_progress enable row level security;
 
+grant select, insert, update on table public.through_the_bible_progress to authenticated;
+
 create policy "Users can view own progress"
   on public.through_the_bible_progress
   for select

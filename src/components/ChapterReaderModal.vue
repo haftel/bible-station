@@ -120,7 +120,9 @@
               </button>
             </div>
 
-            <p class="ttb-verse-text">{{ currentVerseObj.text }}</p>
+            <div class="ttb-verse-text-scroll">
+              <p class="ttb-verse-text">{{ currentVerseObj.text }}</p>
+            </div>
 
             <div class="ttb-verse-nav-row">
               <button
@@ -337,11 +339,16 @@ watch(
   { immediate: true }
 )
 
+let previousBodyOverflow = ''
+
 onMounted(() => {
+  previousBodyOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
   window.addEventListener('keydown', onKeyDown)
 })
 
 onUnmounted(() => {
+  document.body.style.overflow = previousBodyOverflow
   window.removeEventListener('keydown', onKeyDown)
 })
 </script>
@@ -357,6 +364,7 @@ onUnmounted(() => {
   justify-content: center;
   padding: 1rem;
   z-index: 1000;
+  overscroll-behavior: contain;
 }
 
 .ttb-reader-shell {
@@ -366,10 +374,12 @@ onUnmounted(() => {
   width: 100%;
   max-width: 820px;
   max-height: 92vh;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border-color);
+  overscroll-behavior: contain;
 }
 
 .ttb-reader-header {
@@ -552,7 +562,7 @@ onUnmounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 360px;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -583,23 +593,26 @@ onUnmounted(() => {
 /* Verse-by-Verse */
 .ttb-verse-stage {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 1.5rem;
-  gap: 1.25rem;
+  gap: 1rem;
+  overflow: hidden;
 }
 
 .ttb-verse-card {
   background: var(--card-bg, #fff);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  padding: 2rem 2.25rem;
+  padding: 1.75rem 2.25rem;
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 260px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .ttb-verse-card-top {
@@ -607,7 +620,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
 }
 
 .ttb-verse-ref {
@@ -639,12 +653,24 @@ onUnmounted(() => {
   border-color: #f59e0b;
 }
 
+.ttb-verse-text-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 0.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
 .ttb-verse-text {
   font-family: var(--scripture-font);
   font-size: 1.48rem;
   line-height: 1.75;
   color: var(--text-main);
-  margin: 0.5rem 0 1.75rem;
+  margin: auto 0;
 }
 
 .ttb-verse-nav-row {
@@ -654,6 +680,7 @@ onUnmounted(() => {
   gap: 0.75rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .ttb-arrow-btn {
@@ -814,11 +841,26 @@ onUnmounted(() => {
 }
 
 @media (max-width: 640px) {
+  .ttb-reader-backdrop {
+    padding: 0.5rem;
+  }
+  .ttb-reader-shell {
+    max-height: 94dvh;
+    border-radius: var(--radius-lg);
+  }
+  .ttb-reader-header {
+    padding: 0.85rem 1rem;
+  }
+  .ttb-verse-stage {
+    padding: 0.85rem;
+    gap: 0.75rem;
+  }
   .ttb-verse-card {
-    padding: 1.35rem 1.2rem;
+    padding: 1.15rem 1.1rem;
   }
   .ttb-verse-text {
-    font-size: 1.24rem;
+    font-size: 1.22rem;
+    line-height: 1.68;
   }
   .ttb-key-hint {
     display: none;

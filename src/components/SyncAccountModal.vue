@@ -24,6 +24,8 @@
             </div>
           </div>
 
+          <p v-if="syncError" class="ttb-form-error">{{ syncError }}</p>
+
           <p class="ttb-muted">
             Your read-through count, completed chapters, and bookmarks automatically sync across every device signed into this account.
           </p>
@@ -73,6 +75,7 @@ const props = defineProps({
   isSupabaseConfigured: { type: Boolean, default: false },
   user: { type: Object, default: null },
   syncStatus: { type: String, default: 'idle' },
+  syncError: { type: String, default: '' },
   signInFn: { type: Function, required: true },
   signUpFn: { type: Function, required: true }
 })
