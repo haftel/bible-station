@@ -220,6 +220,7 @@
       :is-supabase-configured="isSupabaseConfigured"
       :user="user"
       :sync-status="syncStatus"
+      :sync-error="syncError"
       :sign-in-fn="signInWithEmail"
       :sign-up-fn="signUpWithEmail"
       @close="showSyncModal = false"
@@ -278,6 +279,7 @@ const {
   nextRecommendedChapter,
   user,
   syncStatus,
+  syncError,
   isSupabaseConfigured,
   initSync,
   pullFromSupabase,

@@ -5,6 +5,7 @@ for all 66 books (1,189 chapters) into public/data/chapter-guides/<BOOK_ID>.json
 """
 
 import json
+import math
 import os
 import re
 
@@ -81,73 +82,161 @@ BOOK_CONTEXT = {
     "REV": ("Revelation", "John the Apostle", "c. AD 95", "Seven churches in Asia Minor (Patmos)", "Victory of the Lamb", "Apocalyptic vision encouraging persecuted churches that Christ the Lamb reigns and will make all things new.")
 }
 
-# Specific chapter highlights for well-known chapters to make summaries extra vivid
 CHAPTER_HIGHLIGHTS = {
-    ("GEN", 1): "God speaks the universe into existence over six days, culminating in the creation of humanity in His image, and declares His creation very good.",
-    ("GEN", 2): "Focuses on the seventh day of rest, the Garden of Eden, the creation of Adam and Eve, and the institution of marriage.",
-    ("GEN", 3): "The serpent deceives Eve, humanity falls into sin and separation from God, and God promises a future offspring who will crush the serpent.",
-    ("GEN", 12): "God calls Abram to leave his homeland and promises to make him a great nation through whom all peoples on earth will be blessed.",
-    ("EXO", 12): "God institutes the Passover meal on the night of the tenth plague, sparing Israel's firstborn and leading to their release from Egypt.",
-    ("EXO", 14): "Trapped between Pharaoh's army and the Red Sea, Israel watches God part the waters so they walk across on dry ground.",
-    ("EXO", 20): "God speaks the Ten Commandments to Israel at Mount Sinai, establishing the moral foundation of the covenant.",
-    ("PSA", 23): "David celebrates the Lord as his attentive Shepherd who provides, guides through dark valleys, and welcomes him home forever.",
-    ("PSA", 51): "David's heartfelt prayer of repentance after his sin with Bathsheba, pleading for a clean heart and a steadfast spirit.",
-    ("PSA", 119): "The longest chapter in the Bible—an acrostic poem celebrating the beauty, wisdom, and life-giving power of God's Word.",
-    ("ISA", 53): "The fourth Servant Song prophesies a Suffering Servant who bears the sins and sorrows of many to bring healing and peace.",
-    ("MAT", 5): "Jesus begins the Sermon on the Mount with the Beatitudes, calling His followers to be salt and light and revealing the heart of God's law.",
-    ("MAT", 28): "Women discover the empty tomb, the risen Jesus appears to His disciples, and He gives the Great Commission to make disciples of all nations.",
-    ("LUK", 2): "Jesus is born in Bethlehem, angels announce good news to shepherds, and young Jesus later amazes teachers in the Jerusalem temple.",
-    ("LUK", 15): "Jesus tells three parables—the Lost Sheep, the Lost Coin, and the Prodigal Son—revealing God's joy over every sinner who repents.",
-    ("JHN", 1): "Introduces Jesus as the eternal Word made flesh, John the Baptist's testimony, and the calling of the first disciples.",
-    ("JHN", 3): "Nicodemus visits Jesus at night and hears the famous declaration of new birth and God's love in sending His Son.",
-    ("ACT", 2): "On the Day of Pentecost, the Holy Spirit descends on the believers, Peter preaches, and three thousand people are baptized.",
-    ("ROM", 8): "Celebrates life in the Spirit, adoption as God's children, and the unshakable promise that nothing can separate us from God's love.",
-    ("1CO", 13): "Paul's classic hymn to love, showing that without selfless love, even the greatest spiritual gifts amount to nothing.",
-    ("EPH", 6): "Instructs Christian households on mutual respect and calls believers to put on the full armor of God to stand firm.",
-    ("PHP", 4): "Urges believers to rejoice always, replace anxiety with prayer, and find contentment through Christ who strengthens them.",
-    ("HEB", 11): "The 'Hall of Faith' recounts how Old Testament men and women trusted God's promises even when they could not yet see them fulfilled.",
-    ("REV", 21): "John sees a new heaven and a new earth, where God dwells with His people and wipes away every tear from their eyes.",
-    ("REV", 22): "Pictures the river and tree of life in the New Jerusalem and closes Scripture with Jesus' promise that He is coming soon."
+    ("GEN", 1): "God speaks the universe into existence over six ordered days—forming light, sky, land, seas, plants, stars, and living creatures—and crowns His work by creating humanity in His own image. Seeing everything He has made, God declares creation very good.",
+    ("GEN", 2): "Zooming in on the sixth day and seventh day of rest, this chapter describes God planting the Garden of Eden, forming Adam from the dust, and giving him work and care over the garden. Recognizing that it is not good for man to be alone, God fashions Eve from Adam's rib, establishing the foundation of marriage.",
+    ("GEN", 3): "The serpent deceives Eve into doubting God's word, and both Adam and Eve eat from the forbidden tree of the knowledge of good and evil, bringing shame, brokenness, and separation from God. Yet even as God pronounces consequences and banishes them from Eden, He clothes them and promises an offspring who will crush the serpent's head.",
+    ("GEN", 4): "Adam and Eve's sons Cain and Abel bring offerings to God, and when Abel's offering is favored, Cain gives in to jealousy and murders his brother. God confronts Cain, marks him for protection in exile, and later grants Adam and Eve another son, Seth, as people begin to call on the name of the Lord.",
+    ("GEN", 6): "Human wickedness spreads across the earth until every inclination of the human heart is toward evil, grieving God's heart. Resolving to judge the earth with a flood, God shows favor to Noah—a righteous man who walks faithfully with Him—and instructs him to build an ark to preserve his family and every kind of living creature.",
+    ("GEN", 12): "God calls Abram to leave his homeland and family for an unknown land, promising to make him a great nation and bless all peoples on earth through him. Abram obeys and journeys into Canaan, though a severe famine soon drives him to Egypt, where God protects Sarai and delivers them from Pharaoh.",
+    ("EXO", 12): "On the eve of the tenth and final plague, God institutes the Passover meal, instructing Israelite households to place lamb's blood on their doorframes so judgment passes over them. After Pharaoh's resistance finally breaks at midnight, the Israelites hurry out of Egypt, beginning a new calendar and annual memorial of deliverance.",
+    ("EXO", 14): "Trapped between Pharaoh's pursuing chariots and the Red Sea, the Israelites panic, but Moses urges them to stand firm and watch the Lord fight for them. God parts the sea so Israel walks through on dry ground, then closes the waters over the Egyptian army, sparking awe and trust in God.",
+    ("EXO", 20): "Gathered at Mount Sinai amid thunder and smoke, Israel hears God speak the Ten Commandments—calling them to exclusive devotion, reverence, Sabbath rest, honor for parents, and integrity toward neighbors. Terrified by God's majesty, the people ask Moses to mediate between God and them.",
+    ("PSA", 23): "David portrays the Lord as a faithful Shepherd who meets every need, leads beside quiet waters, and restores the soul. Even when walking through the darkest valley, David fears no evil because God is with him, promising goodness, mercy, and a lifelong home in the Lord's house.",
+    ("PSA", 51): "Written after the prophet Nathan confronted David over his sin with Bathsheba, this psalm is a raw prayer of confession and repentance. David appeals to God's unfailing mercy, asks for a clean heart and a renewed, willing spirit, and recognizes that God desires a broken and contrite heart above mere sacrifices.",
+    ("PSA", 119): "The longest chapter in Scripture is an intricate acrostic poem organized around the Hebrew alphabet, celebrating the beauty, wisdom, and sustaining power of God's Word. Across 176 verses, the psalmist prays for understanding, endurance in affliction, and delight in God's commands as a lamp for his feet.",
+    ("ISA", 53): "The fourth Servant Song describes a despised and rejected figure who carries human griefs and is pierced for our transgressions. Though innocent and silent like a lamb led to slaughter, His willing sacrifice brings healing, justification, and peace with God.",
+    ("MAT", 5): "Jesus opens the Sermon on the Mount with the Beatitudes, blessing the poor in spirit, the meek, and the peacemakers, and calling His followers the salt of the earth and light of the world. He then deepens the meaning of the law—addressing anger, lust, honesty, retaliation, and love for enemies—calling disciples to reflect the Father's perfection.",
+    ("MAT", 28): "At dawn on the first day of the week, an angel rolls back the stone and announces to the women that Jesus has risen from the dead. The risen Lord meets His disciples in Galilee, declares that all authority in heaven and earth is His, and commissions them to make disciples of all nations.",
+    ("LUK", 2): "A Roman census brings Joseph and Mary to Bethlehem, where Jesus is born and laid in a manger while angels announce the good news of great joy to nearby shepherds. Later, Simeon and Anna recognize the child in the temple, and at age twelve Jesus astounds Jerusalem's teachers with His understanding.",
+    ("LUK", 15): "Responding to religious leaders who grumble that He welcomes sinners, Jesus tells three vivid parables: the Lost Sheep, the Lost Coin, and the Prodigal Son. Together they reveal heaven's rejoicing over one repentant sinner and the Father's eager, forgiving love for both wayward and self-righteous children.",
+    ("JHN", 1): "John introduces Jesus as the eternal Word who was with God, is God, and became flesh to dwell among us full of grace and truth. John the Baptist points to Him as the Lamb of God, and the first disciples—including Andrew, Simon Peter, Philip, and Nathanael—begin following Jesus.",
+    ("JHN", 3): "Pharisee Nicodemus visits Jesus at night and learns that no one can see God's kingdom without being born again by the Spirit. Jesus then explains God's love in sending His Son so that whoever believes in Him will not perish but have eternal life, followed by John the Baptist's humble testimony that Jesus must increase.",
+    ("ACT", 2): "On the Day of Pentecost, the Holy Spirit fills the gathered believers with the sound of wind, tongues of fire, and the ability to speak in other languages. Peter preaches to the amazed crowd about Jesus' death and resurrection, leading three thousand people to repent, be baptized, and form a devoted, generous community.",
+    ("ROM", 8): "Paul proclaims that there is now no condemnation for those in Christ Jesus, contrasting life ruled by the flesh with life led by the Spirit of adoption. Even amid present suffering, believers groan with creation in hope, assured that God works all things for good and nothing can ever separate us from His love in Christ.",
+    ("1CO", 13): "Positioned in the middle of Paul's teaching on spiritual gifts, this chapter shows that love is the indispensable way of the Christian life. Without patient, kind, selfless love, even spectacular gifts like prophecy, tongues, and sacrifice gain nothing—and unlike temporary gifts, faith, hope, and love remain, with love the greatest.",
+    ("EPH", 6): "Paul applies gospel unity to everyday relationships between children, parents, servants, and masters, urging mutual respect under Christ's lordship. He closes by calling believers to stand strong in the Lord's might, putting on the full armor of God—truth, righteousness, peace, faith, salvation, and the Word—with constant prayer.",
+    ("PHP", 4): "Writing from prison, Paul urges unity, constant joy in the Lord, and prayerful thanksgiving instead of anxiety so God's peace will guard believers' hearts. Thanking the Philippians for their generous gift, he shares the secret of contentment in every circumstance through Christ who strengthens him.",
+    ("HEB", 11): "Often called the 'Hall of Faith,' this chapter defines faith as confidence in what we hope for and assurance about what we do not see. It traces how Abel, Enoch, Noah, Abraham, Sarah, Moses, Rahab, and many others endured hardship and trusted God's promises while looking forward to a lasting heavenly city.",
+    ("REV", 21): "After the final judgment, John sees a new heaven and a new earth where the old order of mourning, crying, and pain has passed away. The New Jerusalem descends like a radiant bride, and God Himself dwells directly with His people, making everything new.",
+    ("REV", 22): "John describes the river of the water of life and the tree of life bearing fruit for the healing of the nations inside the New Jerusalem. The book closes with urgent invitations to come and drink freely, warnings not to alter the prophecy, and Jesus' repeated promise that He is coming soon."
+}
+
+STOP_WORDS = {
+    "the", "and", "but", "for", "nor", "or", "yet", "so", "a", "an", "in", "on", "at",
+    "to", "of", "by", "from", "with", "as", "into", "through", "about", "against",
+    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do",
+    "does", "did", "will", "would", "shall", "should", "may", "might", "must", "can",
+    "could", "he", "she", "it", "they", "we", "you", "i", "him", "her", "them", "us",
+    "me", "his", "hers", "its", "their", "our", "your", "my", "this", "that", "these",
+    "those", "who", "whom", "whose", "which", "what", "when", "where", "why", "how",
+    "all", "each", "every", "both", "few", "more", "most", "other", "some", "such",
+    "no", "not", "only", "own", "same", "than", "too", "very", "then", "now", "here",
+    "there", "if", "because", "while", "after", "before", "until", "said", "says",
+    "lord", "god", "one", "two", "three", "also", "even", "still", "away", "out", "up"
 }
 
 
-def clean_sentence(s):
+def clean_text(s):
     s = re.sub(r"\s+", " ", s).strip()
-    return s
+    # Balance stray opening/closing double quotes if a sentence was extracted mid-quote
+    if s.count("“") > s.count("”"):
+        s = s.replace("“", "")
+    if s.count("”") > s.count("“"):
+        s = s.replace("”", "")
+    if s.count("‘") > s.count("'"):
+        s = s.replace("‘", "")
+    if s.count("'") > s.count("‘") and re.search(r"'\s*[.,!?]?$", s) and not re.search(r"[a-zA-Z]'[a-zA-Z]", s):
+        s = re.sub(r"'(?=\s*[.,!?]?$)", "", s)
+    if s.count('"') % 2 == 1:
+        s = s.replace('"', "")
+    return s.strip()
 
 
-def summarize_from_verses(book_name, ch_num, verses_dict):
+def split_sentences(texts):
+    joined = " ".join(texts)
+    # Split on sentence-ending punctuation followed by space and capital/quote
+    raw = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"‘'])", joined)
+    sentences = []
+    for s in raw:
+        s = clean_text(s)
+        words = s.split()
+        if 7 <= len(words) <= 34:
+            sentences.append(s)
+    return sentences
+
+
+def is_list_or_genealogy(texts):
+    joined = " ".join(texts).lower()
+    markers = [
+        "was the father of", "the descendants of", "the sons of",
+        "numbered", "cubits", "shekels", "young bull", "burnt offering",
+        "grain offering", "fellowship offering", "boundary went"
+    ]
+    hits = sum(joined.count(m) for m in markers)
+    return hits >= 5
+
+
+def score_sentences(sentences):
+    if not sentences:
+        return []
+    # Compute word TF-IDF-like weights within the chapter
+    df = {}
+    sent_tokens = []
+    for s in sentences:
+        toks = [w.lower() for w in re.findall(r"[a-zA-Z]{3,}", s) if w.lower() not in STOP_WORDS]
+        sent_tokens.append(toks)
+        for t in set(toks):
+            df[t] = df.get(t, 0) + 1
+
+    n = len(sentences)
+    scores = []
+    for idx, toks in enumerate(sent_tokens):
+        if not toks:
+            scores.append(0.0)
+            continue
+        val = sum((1.0 + math.log(n / (1 + df[t]))) for t in toks) / (len(toks) ** 0.65)
+        # Slight penalty for generic dialogue intros
+        low = sentences[idx].lower()
+        if low.startswith(("the lord said to moses,", "then the lord said to", "he said to them,", "jesus said to")):
+            val *= 0.72
+        scores.append(val)
+    return scores
+
+
+def build_paragraph_summary(book_name, ch_num, verses_dict):
     verse_nums = sorted(int(k) for k in verses_dict.keys())
-    texts = [verses_dict[str(v)] for v in verse_nums if verses_dict.get(str(v))]
+    texts = [verses_dict[str(v)].strip() for v in verse_nums if verses_dict.get(str(v))]
     v_count = len(texts)
     if v_count == 0:
-        return f"{book_name} chapter {ch_num} continues the book's message."
+        return f"{book_name} {ch_num} continues the book's message."
 
-    joined = " ".join(texts)
-    # Extract a couple of key opening/closing cues cleanly
-    first_v = clean_sentence(texts[0])
-    if len(first_v) > 135:
-        first_v = first_v[:132].rsplit(" ", 1)[0] + "..."
+    # Handle genealogies / censuses / architectural & sacrificial lists cleanly
+    if is_list_or_genealogy(texts):
+        first = clean_text(texts[0])
+        last = clean_text(texts[-1])
+        if len(first) > 150:
+            first = first[:147].rsplit(" ", 1)[0] + "..."
+        if len(last) > 150:
+            last = last[:147].rsplit(" ", 1)[0] + "..."
+        return (
+            f"In {book_name} {ch_num} ({v_count} verses), the text records detailed names, figures, or covenant instructions: "
+            f"{first} Across the chapter, these records preserve Israel's order and heritage before God, concluding: {last}"
+        )
 
-    # Find prominent capitalized names/nouns (excluding common sentence starters)
-    stop = {"The", "And", "But", "For", "Now", "Then", "When", "In", "On", "At", "To", "Of", "He", "She", "They", "You", "I", "We", "It", "This", "That", "If", "So", "As", "By", "From", "With", "Who", "What", "Why", "How", "All", "My", "Your", "His", "Her", "Their", "Our", "Let", "Do", "Be", "Have", "Not", "No", "Yes", "O", "A", "An", "Or", "Nor", "Yet", "There", "Here", "After", "Before", "While", "Because", "Though", "Lord", "God"}
-    words = re.findall(r"\b[A-Z][a-z]{2,}\b", joined)
-    freq = {}
-    for w in words:
-        if w not in stop:
-            freq[w] = freq.get(w, 0) + 1
-    top_names = [k for k, _ in sorted(freq.items(), key=lambda x: -x[1])[:3]]
+    sentences = split_sentences(texts)
+    if len(sentences) <= 3:
+        combined = " ".join(clean_text(t) for t in texts)
+        if len(combined) > 420:
+            combined = combined[:417].rsplit(" ", 1)[0] + "..."
+        return f"In {book_name} {ch_num}, {combined[0].lower() + combined[1:] if len(combined) > 1 else combined}" if not combined.startswith(("I ", "God ", "Lord ")) else combined
 
-    names_phrase = ""
-    if top_names:
-        if len(top_names) == 1:
-            names_phrase = f" Key focus includes {top_names[0]}."
-        elif len(top_names) == 2:
-            names_phrase = f" Key figures/themes include {top_names[0]} and {top_names[1]}."
-        else:
-            names_phrase = f" Key figures/themes include {top_names[0]}, {top_names[1]}, and {top_names[2]}."
+    scores = score_sentences(sentences)
+    n = len(sentences)
+    b1 = max(1, n // 3)
+    b2 = max(b1 + 1, (2 * n) // 3)
 
-    return f"In {book_name} {ch_num} ({v_count} verses), the chapter opens: \"{first_v}\"{names_phrase}"
+    # Pick best sentence from Beginning, Middle, and End thirds
+    i_beg = max(range(0, b1), key=lambda i: scores[i])
+    i_mid = max(range(b1, b2), key=lambda i: scores[i])
+    i_end = max(range(b2, n), key=lambda i: scores[i])
+
+    chosen = [sentences[i_beg], sentences[i_mid], sentences[i_end]]
+    paragraph = " ".join(chosen)
+    if len(paragraph) > 650:
+        # Trim neatly at sentence boundary if overly long
+        paragraph = f"{chosen[0]} {chosen[2]}"
+    return paragraph
 
 
 def main():
@@ -172,11 +261,12 @@ def main():
             if (book_id, ch_num) in CHAPTER_HIGHLIGHTS:
                 summary = CHAPTER_HIGHLIGHTS[(book_id, ch_num)]
             else:
-                summary = summarize_from_verses(book_name, ch_num, verses_dict)
+                summary = build_paragraph_summary(book_name, ch_num, verses_dict)
 
             hist = (
-                f"{book_name} ({era}, set in {setting}; author: {author}) "
-                f"centers on {theme.lower()}. {overview}"
+                f"Written around {era} and set in {setting}, {book_name} (attributed to {author}) "
+                f"focuses on {theme.lower()}. {overview} Reading with this backdrop in mind helps connect the chapter's "
+                f"events and teachings to what God's people were experiencing at the time."
             )
 
             chapters_out[str(ch_num)] = {
