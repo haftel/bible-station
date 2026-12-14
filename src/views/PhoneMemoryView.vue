@@ -12,18 +12,40 @@
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          class="change-verse-btn"
-          @click="openVerseSheet"
-          aria-label="Change verse"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <span>Change Verse</span>
-        </button>
+        <div class="app-bar-actions">
+          <button
+            type="button"
+            class="app-bar-icon-btn"
+            @click="showSavedDrawer = true"
+            aria-label="Saved Verses"
+            title="Saved Verses"
+          >
+            <span>Saved</span>
+            <span v-if="savedCounts.all" class="app-bar-badge">{{ savedCounts.all }}</span>
+          </button>
+          <button
+            type="button"
+            class="app-bar-icon-btn"
+            @click="showSyncModal = true"
+            aria-label="Cross-Device Sync"
+            title="Cross-Device Sync"
+          >
+            <span class="phone-sync-dot" :class="syncDotClass"></span>
+            <span>{{ user ? 'Synced' : 'Sync' }}</span>
+          </button>
+          <button
+            type="button"
+            class="change-verse-btn"
+            @click="openVerseSheet"
+            aria-label="Change verse"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>Change</span>
+          </button>
+        </div>
       </div>
 
       <!-- Mode Selector Tabs (Thumb Horizontal Scroll) -->
@@ -63,10 +85,33 @@
       <div v-else-if="hasLoadedVerse" class="practice-card">
         <!-- Verse Reference Subhead -->
         <div class="practice-meta">
-          <h2 class="practice-ref">{{ currentRef }}</h2>
-          <span class="practice-trans">
-            {{ inputMode === 'translation' ? selectedTranslationLabel : 'Custom Text' }}
-          </span>
+          <div class="practice-meta-left">
+            <h2 class="practice-ref">{{ currentRef }}</h2>
+            <span class="practice-trans">
+              {{ inputMode === 'translation' ? selectedTranslationLabel : 'Custom Text' }}
+            </span>
+          </div>
+          <div class="practice-meta-actions">
+            <select
+              v-if="activeSavedVerse"
+              :value="activeSavedVerse.status || 'learning'"
+              class="phone-status-select"
+              aria-label="Memorization status"
+              @change="updateVerseStatus(activeSavedVerse.id, $event.target.value)"
+            >
+              <option value="learning">Learning</option>
+              <option value="reviewing">Reviewing</option>
+              <option value="mastered">Mastered</option>
+            </select>
+            <button
+              type="button"
+              class="phone-save-btn"
+              :class="{ 'is-saved': Boolean(activeSavedVerse) }"
+              @click="handleSaveCurrentVerse"
+            >
+              {{ activeSavedVerse ? 'Saved ✓' : '+ Save' }}
+            </button>
+          </div>
         </div>
 
         <!-- 1. Vanish Mode -->
@@ -442,13 +487,42 @@
         </div>
       </div>
     </teleport>
+
+    <SavedVersesDrawer
+      v-if="showSavedDrawer"
+      :verses="savedVerses"
+      :counts="savedCounts"
+      @close="showSavedDrawer = false"
+      @practice="loadSavedVerse"
+      @update-status="updateVerseStatus"
+      @mark-reviewed="markVerseReviewed"
+      @remove="removeSavedVerse"
+    />
+
+    <SyncAccountModal
+      v-if="showSyncModal"
+      :is-supabase-configured="isSupabaseConfigured"
+      :user="user"
+      :sync-status="syncStatus"
+      :sync-error="syncError"
+      sync-description="Your saved memory verses, memorization status, and review progress automatically sync across every device signed into this account."
+      sign-in-description="Sign in or create an account to sync your saved verses and memorization progress between your computers and phone."
+      :sign-in-fn="signInWithEmail"
+      :sign-up-fn="signUpWithEmail"
+      @close="showSyncModal = false"
+      @sign-out="signOut"
+      @sync-now="pullFromSupabase"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useScriptureMemory, TRANSLATIONS } from '@/composables/useScriptureMemory'
+import { useMemorySync } from '@/composables/useMemorySync'
+import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
+import SyncAccountModal from '@/components/SyncAccountModal.vue'
 
 const route = useRoute()
 
@@ -466,6 +540,7 @@ const {
   currentRef,
   currentTab,
   fetchVerse,
+  initializeDashboard,
 
   // Mode 1: Vanish
   vanishPercent,
@@ -638,6 +713,7 @@ const handleQueryParamVerse = async () => {
 
 // Initialize on mount
 onMounted(async () => {
+  initSync()
   loadFromStorage()
   const loadedFromQuery = await handleQueryParamVerse()
   if (!loadedFromQuery) {
@@ -649,6 +725,89 @@ watch(() => route.query.ref, async (newRef) => {
   if (newRef) {
     await handleQueryParamVerse()
   }
+})
+
+// Saved Verses & Cross-Device Sync
+const {
+  savedVerses,
+  savedCounts,
+  user,
+  syncStatus,
+  syncError,
+  isSupabaseConfigured,
+  initSync,
+  pullFromSupabase,
+  signInWithEmail,
+  signUpWithEmail,
+  signOut,
+  findMatchingVerse,
+  saveVerse,
+  removeSavedVerse,
+  updateVerseStatus,
+  markVerseReviewed,
+  recordModeCompleted
+} = useMemorySync()
+
+const showSavedDrawer = ref(false)
+const showSyncModal = ref(false)
+
+const syncDotClass = computed(() => {
+  if (!isSupabaseConfigured) return 'dot-local'
+  if (syncStatus.value === 'synced') return 'dot-synced'
+  if (syncStatus.value === 'syncing') return 'dot-syncing'
+  if (syncStatus.value === 'error') return 'dot-error'
+  return 'dot-idle'
+})
+
+const currentVerseMatchParams = computed(() => ({
+  reference: currentRef.value,
+  inputMode: inputMode.value,
+  translationId: selectedTranslation.value,
+  text: currentVerse.value
+}))
+
+const activeSavedVerse = computed(() => {
+  if (!hasLoadedVerse.value) return null
+  return findMatchingVerse(currentVerseMatchParams.value)
+})
+
+const handleSaveCurrentVerse = () => {
+  if (!hasLoadedVerse.value) return
+  if (activeSavedVerse.value) {
+    showSavedDrawer.value = true
+    return
+  }
+  saveVerse(currentVerseMatchParams.value)
+}
+
+const loadSavedVerse = (verse) => {
+  inputMode.value = verse.inputMode === 'custom' ? 'custom' : 'translation'
+  referenceInput.value = verse.reference
+  if (verse.inputMode === 'custom') {
+    customText.value = verse.text
+  } else {
+    selectedTranslation.value = verse.translationId || 'niv2011'
+  }
+  currentRef.value = verse.reference
+  currentVerse.value = verse.text
+  hasLoadedVerse.value = true
+  errorMessage.value = ''
+  initializeDashboard()
+  saveToStorage()
+  showSavedDrawer.value = false
+}
+
+watch(fillIsSuccess, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'fill')
+})
+watch(wordChoiceCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'word-choice')
+})
+watch(typeCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type')
+})
+watch(typeFirstCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type-first')
 })
 </script>
 
@@ -1503,5 +1662,94 @@ watch(() => route.query.ref, async (newRef) => {
   25% { transform: translateX(-4px); }
   50% { transform: translateX(4px); }
   75% { transform: translateX(-4px); }
+}
+
+/* Saved Verses & Cross-Device Sync */
+.app-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.app-bar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-bar-badge {
+  background: var(--accent-color);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.05rem 0.38rem;
+  border-radius: 9999px;
+}
+
+.phone-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-local { background: var(--text-light); }
+.dot-idle { background: #94a3b8; }
+.dot-synced { background: var(--secondary-color, #5a7a68); }
+.dot-syncing { background: #f59e0b; }
+.dot-error { background: #dc2626; }
+
+.practice-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.practice-meta-left {
+  min-width: 0;
+}
+
+.practice-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.phone-status-select {
+  padding: 0.28rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color, #f7f5f0);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.phone-save-btn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid var(--accent-color);
+  background: transparent;
+  color: var(--accent-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.phone-save-btn.is-saved {
+  background: var(--secondary-color, #5a7a68);
+  border-color: var(--secondary-color, #5a7a68);
+  color: #ffffff;
 }
 </style>

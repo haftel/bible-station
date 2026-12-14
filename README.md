@@ -18,6 +18,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   4. **First Letter Mode**: Displays initial letters with word length placeholders and hover tooltip cheats.
   5. **Type Full Mode**: Letter-by-letter live comparison typing engine with color-coded feedback, memory challenge toggle, and mobile virtual keyboard support.
   6. **Type First Letters Mode**: Type only the first letter of each word to reveal it with mobile software keyboard support — incorrect guesses flash red without showing the answer, with a "Show Next Word" hint button for when you're stumped.
+  7. **Saved Verses & Cross-Device Sync (Supabase)**: Save verses you are memorizing, track status (`Learning`, `Reviewing`, `Mastered`), auto-record completed practice modes and reviews, and sync across desktop and mobile via `localStorage` and optional Supabase account sync.
 - **🕊️ Feelings Wheel & Scripture for Every Season**: Comprehensive standard Feelings Wheel displaying all 3 concentric tiers simultaneously (7 core emotions &rarr; 41 secondary feelings &rarr; 82 deeper sub-feelings) mapping 130 emotions to verified NIV (2011) encouragement scriptures. Features rich center hub hover inspection with tier and feeling details, direct one-click/one-tap feeling selection, customizable wheel sizing controls (Standard 640px, Large 860px, Extra Large 1000px with persistent user preferences, automatically hidden on mobile screens for clean viewport fitting), large-screen container scaling (up to 1200px), expanded outer tier geometry (+20% radial depth) with high-contrast text outlines and hover magnification, instant real-time feelings search, clickable breadcrumb navigation, dynamic core-themed verse cards with multi-verse cycling, one-click copy, direct Scripture Memorizer practice links with automatic verse pre-loading, and an accessible categorical browse view.
 - **📱 Mobile Scripture Memorizer Web App (`/memory/mobile`)**: Dedicated mobile phone web app experience designed specifically for smartphones. Accessible via direct URL (`biblestation.org/memory/mobile`, with `/phonememory` and mobile visits to `/memory` automatically redirecting there) or via the mobile-friendly link on `/memory`, featuring:
   - Unified site navbar with responsive hamburger navigation menu for seamless cross-site navigation.
@@ -25,7 +26,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   - Ergonomic slide-up bottom sheet drawer with translation selection, reference lookup, and custom text pasting.
   - Thumb-friendly horizontal mode switcher for 5 memory modes (Vanish, Blanks, Word Choice, 1st Letter, Type 1st).
   - Touch-optimized interaction design (16px inputs to prevent iOS browser zoom, 44px+ touch targets, seamless mobile virtual keyboard typing, and celebration dismiss).
-  - Local storage persistence to automatically save and restore the last practiced verse across visits.
+  - Local storage persistence to automatically save and restore the last practiced verse across visits, plus **Saved Verses** drawer and **Cross-Device Sync** to keep memorized verses and progress synced with desktop `/memory`.
 - **📖 Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker (currently unlisted from the main navbar for testing) featuring:
   - **Pre-Reading Chapter Guides**: Concise chapter summary and historical context before reading any of the 1,189 chapters.
   - **Dual Reading Modes**: Toggle seamlessly between **Verse-by-Verse** (one verse per page, bottom progress bar, arrow buttons + Left/Right keyboard navigation) and **Full Chapter** reading, with verse bookmarking in both modes.
@@ -129,9 +130,9 @@ npm run preview
 
 ---
 
-### Cross-Device Sync Setup (Optional — Through the Bible)
+### Cross-Device Sync Setup (Optional — Through the Bible & Scripture Memorizer)
 
-To sync `/throughthebible` progress, read-through counts, and bookmarks across your computers and phone:
+To sync `/throughthebible` progress, read-through counts, and bookmarks—as well as `/memory` and `/memory/mobile` saved verses, memorization status, and review progress—across your computers and phone:
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open the **SQL Editor** in Supabase and run the contents of [`supabase/schema.sql`](supabase/schema.sql).
 3. Copy your Project URL and `anon` public key from **Project Settings → API**:

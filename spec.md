@@ -142,7 +142,12 @@ graph TD
   - `paragraphs`: string[]
 
 ### 4.3 Scripture Memorizer View (`/memory` -> `src/views/MemoryView.vue`)
-- **Header**: Title "Scripture Memorizer" and subtitle.
+- **Header**: Title "Scripture Memorizer", subtitle, mobile link, and top action pills for **Saved Verses** (`SavedVersesDrawer.vue` with saved count badge) and **Cross-Device Sync** (`SyncAccountModal.vue` with live sync status indicator).
+- **Saved Verses & Progress Sync (`src/composables/useMemorySync.js`)**:
+  - Save any loaded translation verse or custom passage with **+ Save Verse** in the dashboard header.
+  - Tracks per-verse memorization status (`learning`, `reviewing`, `mastered`), completed interactive modes (`fill`, `word-choice`, `type`, `type-first`), `reviewCount`, and `lastReviewedAt`.
+  - Persists immediately to `localStorage` (`bible_station_memory_v1`) and syncs automatically to Supabase (`scripture_memory_progress` table with RLS in `supabase/schema.sql`) when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured and the user is signed in.
+  - `SavedVersesDrawer.vue` allows filtering by status (`All`, `Learning`, `Reviewing`, `Mastered`), loading any saved verse into practice, marking reviews, updating status, and removing verses.
 - **Configuration Card**:
   - **Input Mode Segmented Selector**: Prominent top toggle allowing users to seamlessly switch between two dedicated source modes:
     - **Bible Translation** (default): For reference lookup with supported translations.
@@ -254,7 +259,8 @@ graph TD
 - **Top Mobile App Bar**:
   - Sticky glass-morphism header (`rgba(250, 250, 250, 0.95)`, `backdrop-filter: blur(12px)`) positioned at `top: 64px; z-index: 40` to seamlessly dock directly below the site navbar.
   - Interactive active-passage badge displaying current reference and translation pill (e.g. `Deuteronomy 31:6 · NIV`). Tapping opens the verse bottom sheet.
-  - "Change Verse" pill button (`.change-verse-btn`) providing immediate access to the verse picker.
+  - Compact action buttons for **Saved** (`SavedVersesDrawer.vue` with count badge), **Sync** (`SyncAccountModal.vue` with status dot), and **Change** (`.change-verse-btn`) providing immediate access to saved verses, cross-device sync, and the verse picker.
+  - Practice card header includes **+ Save / Saved ✓** button and status selector (`Learning`, `Reviewing`, `Mastered`), sharing the same `useMemorySync.js` state, `localStorage` (`bible_station_memory_v1`), and Supabase `scripture_memory_progress` sync as desktop `/memory`.
 - **Thumb-Friendly Horizontal Mode Switcher**:
   - Horizontally scrollable strip (`.mode-nav`) featuring 5 modes (`Vanish`, `Blanks`, `Word Choice`, `1st Letter`, `Type 1st`). ("Type Full" is intentionally omitted from the mobile view.)
   - Active pill highlighting in primary Accent Blue (`#2563eb`), full pill radius, and smooth tactile feedback.
