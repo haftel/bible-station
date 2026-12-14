@@ -56,7 +56,7 @@ bible-station/
 │   ├── 404.html                  # SPA redirect handler for GitHub Pages deep linking
 │   ├── CNAME                     # Custom domain config (biblestation.org)
 │   ├── data/
-│   │   ├── chapter-guides/       # Per-book chapter summaries (1,189 chapters) & historical context JSONs
+│   │   ├── chapter-guides/       # Per-book chapter summaries & curated historical context JSONs (66 books, 1,189 chapters)
 │   │   └── translations/         # Local Bible translation JSON datasets
 │   └── favicon.svg               # SVG bible icon favicon (with background for dark mode)
 ├── src/

@@ -252,6 +252,12 @@ def main():
         with open(in_path, "r", encoding="utf-8") as f:
             book_data = json.load(f)
 
+        out_path = os.path.join(OUT_DIR, f"{book_id}.json")
+        existing_book = {}
+        if os.path.exists(out_path):
+            with open(out_path, "r", encoding="utf-8") as ef:
+                existing_book = json.load(ef)
+
         chapters_out = {}
         for ch_key in sorted(book_data.keys(), key=lambda x: int(x)):
             ch_num = int(ch_key)
@@ -263,11 +269,15 @@ def main():
             else:
                 summary = build_paragraph_summary(book_name, ch_num, verses_dict)
 
-            hist = (
-                f"Written around {era} and set in {setting}, {book_name} (attributed to {author}) "
-                f"focuses on {theme.lower()}. {overview} Reading with this backdrop in mind helps connect the chapter's "
-                f"events and teachings to what God's people were experiencing at the time."
-            )
+            existing_hist = existing_book.get(str(ch_num), {}).get("historicalContext")
+            if existing_hist:
+                hist = existing_hist
+            else:
+                hist = (
+                    f"Written around {era} and set in {setting}, {book_name} (attributed to {author}) "
+                    f"focuses on {theme.lower()}. {overview} Reading with this backdrop in mind helps connect the chapter's "
+                    f"events and teachings to what God's people were experiencing at the time."
+                )
 
             chapters_out[str(ch_num)] = {
                 "summary": summary,
@@ -276,7 +286,6 @@ def main():
             }
             total_chapters += 1
 
-        out_path = os.path.join(OUT_DIR, f"{book_id}.json")
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(chapters_out, f, ensure_ascii=False, separators=(",", ":"))
 
