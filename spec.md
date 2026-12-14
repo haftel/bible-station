@@ -285,7 +285,7 @@ graph TD
 - **Onboarding Wizard (`src/components/ThroughTheBibleOnboarding.vue`)**:
   - Appears on first visit (`!onboarded`), asking how many times the user has read through the Bible and allowing them to check off books or expand each book's menu to check off individual chapters.
 - **Chapter Guide & Dual-Mode Reader (`src/components/ChapterReaderModal.vue`)**:
-  - **Pre-Reading Digest**: Displays the chapter's **Summary** and **Historical Context** (lazy-loaded from `public/data/chapter-guides/<BOOK_ID>.json`) before reading.
+  - **Pre-Reading Digest**: Displays the chapter's curated **Summary** (covering all 66 books and 1,189 chapters) and **Historical Context** (lazy-loaded from `public/data/chapter-guides/<BOOK_ID>.json`) before reading.
   - **Reader Mode Toggle**: Allows switching anytime between **Verse-by-Verse** (one verse per page, bottom chapter progress bar, Previous/Next arrow buttons, Left/Right arrow key navigation) and **Full Chapter** (scrollable full-chapter view).
   - **Bookmarking**: Users can bookmark/unbookmark any verse in either mode and manage saved verses in `src/components/BookmarksDrawer.vue`.
 - **Completion Celebration Pop-up**:
