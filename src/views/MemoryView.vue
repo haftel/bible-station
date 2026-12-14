@@ -2665,36 +2665,36 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .mem-dash-status-select {
-  padding: 0.35rem 0.65rem;
+  padding: 0.38rem 0.7rem;
   border-radius: 9999px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-color, #f7f5f0);
-  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e3a5f;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .mem-save-verse-btn {
-  padding: 0.4rem 0.85rem;
+  padding: 0.42rem 0.95rem;
   border-radius: 9999px;
-  border: 1px solid var(--accent-color);
-  background: transparent;
-  color: var(--accent-color);
-  font-size: 0.84rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .mem-save-verse-btn:hover {
-  background: var(--accent-color);
-  color: #ffffff;
+  background: #ffffff;
+  color: #1e3a5f;
 }
 
 .mem-save-verse-btn.is-saved {
-  background: var(--secondary-color, #5a7a68);
-  border-color: var(--secondary-color, #5a7a68);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1e3a5f;
 }
 </style>
