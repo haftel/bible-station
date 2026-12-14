@@ -30,7 +30,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
 - **📖 Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker (currently unlisted from the main navbar for testing) featuring:
   - **Pre-Reading Chapter Guides**: Curated chapter-by-chapter summaries and historical context across all 66 books (1,189 chapters) before reading.
   - **Dual Reading Modes**: Toggle seamlessly between **Verse-by-Verse** (one verse per page, bottom progress bar, arrow buttons + Left/Right keyboard navigation) and **Full Chapter** reading, with verse bookmarking in both modes.
-  - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.
+  - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, quick **"Start fresh"** or **"Sign in to sync"** onboarding options alongside initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.
   - **Cross-Device Sync (Supabase)**: Instant local storage persistence with optional Supabase account sync across computers and phones.
 
 ---

@@ -289,7 +289,7 @@ graph TD
   - Overall Bible progress bar (`%`, `X / 1,189 chapters`, `Y / 66 books`), Old Testament / New Testament split bars, and "Continue Reading" button pointing to the next unread chapter.
   - Filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, search input) with per-book progress bars and expandable chapter grids to open any chapter or toggle individual chapters/books read.
 - **Onboarding Wizard (`src/components/ThroughTheBibleOnboarding.vue`)**:
-  - Appears on first visit (`!onboarded`), asking how many times the user has read through the Bible and allowing them to check off books or expand each book's menu to check off individual chapters.
+  - Appears on first visit (`!onboarded`), featuring a top quick-actions banner with **"Just starting? Start fresh"** (one-click zero-progress start) and **"Sign in to sync"** (opens `SyncAccountModal.vue` and automatically closes onboarding if the signed-in account is already onboarded), plus the 2-step form for past read-throughs and checking off books or individual chapters.
 - **Chapter Guide & Dual-Mode Reader (`src/components/ChapterReaderModal.vue`)**:
   - **Pre-Reading Digest**: Displays the chapter's curated **Summary** (covering all 66 books and 1,189 chapters) and **Historical Context** (lazy-loaded from `public/data/chapter-guides/<BOOK_ID>.json`) before reading.
   - **Reader Mode Toggle**: Allows switching anytime between **Verse-by-Verse** (one verse per page, bottom chapter progress bar, Previous/Next arrow buttons, Left/Right arrow key navigation) and **Full Chapter** (scrollable full-chapter view).

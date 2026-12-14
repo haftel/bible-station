@@ -186,7 +186,10 @@
       :initial-read-throughs="readThroughCount"
       :initial-chapters="completedChapters"
       :allow-close="onboarded"
+      :user="user"
+      :is-supabase-configured="isSupabaseConfigured"
       @save="handleOnboardingSave"
+      @open-sync="showSyncModal = true"
       @close="showOnboarding = false"
     />
 
@@ -255,7 +258,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
 import { useThroughTheBible } from '@/composables/useThroughTheBible'
 import ThroughTheBibleOnboarding from '@/components/ThroughTheBibleOnboarding.vue'
@@ -367,6 +370,12 @@ const handleOpenBookmark = (bm) => {
 
 onMounted(() => {
   initSync()
+})
+
+watch(onboarded, (isNowOnboarded) => {
+  if (isNowOnboarded) {
+    showOnboarding.value = false
+  }
 })
 </script>
 
