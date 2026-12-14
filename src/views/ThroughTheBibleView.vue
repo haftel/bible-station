@@ -11,11 +11,17 @@
           </div>
 
           <div class="ttb-top-actions">
-            <select v-model="selectedTranslation" class="ttb-trans-select" aria-label="Bible Translation">
-              <option v-for="t in TRANSLATIONS" :key="t.id" :value="t.id">
-                {{ t.label }}
-              </option>
-            </select>
+            <div class="ttb-trans-select-wrap">
+              <span class="ttb-trans-sizer" aria-hidden="true">{{ selectedTranslationLabel }}</span>
+              <select v-model="selectedTranslation" class="ttb-trans-select" aria-label="Bible Translation">
+                <option v-for="t in TRANSLATIONS" :key="t.id" :value="t.id">
+                  {{ t.label }}
+                </option>
+              </select>
+              <svg class="ttb-trans-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
 
             <button type="button" class="ttb-action-pill" @click="showBookmarks = true">
               <span>Bookmarks</span>
@@ -310,6 +316,11 @@ const selectedBook = ref(null)
 const testamentFilter = ref('ALL')
 const bookSearch = ref('')
 
+const selectedTranslationLabel = computed(() => {
+  const found = TRANSLATIONS.find(t => t.id === selectedTranslation.value)
+  return found ? found.label : selectedTranslation.value
+})
+
 const filteredBooks = computed(() => {
   const q = bookSearch.value.trim().toLowerCase()
   return ALL_BOOKS.filter(b => {
@@ -440,15 +451,55 @@ watch(onboarded, (isNowOnboarded) => {
   gap: 0.5rem;
 }
 
+.ttb-trans-select-wrap {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  max-width: 100%;
+}
+
+.ttb-trans-sizer,
 .ttb-trans-select {
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-color);
-  background: var(--card-bg, #fff);
+  grid-area: 1 / 1;
+  font-family: inherit;
   font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.45rem 2rem 0.45rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.ttb-trans-sizer {
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ttb-trans-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  background: var(--card-bg, #fff);
   color: var(--text-main);
-  max-width: 230px;
   cursor: pointer;
+}
+
+.ttb-trans-select:hover,
+.ttb-trans-select:focus-visible {
+  border-color: var(--accent-color);
+  outline: none;
+}
+
+.ttb-trans-chevron {
+  position: absolute;
+  right: 0.7rem;
+  width: 14px;
+  height: 14px;
+  color: var(--text-light);
+  pointer-events: none;
 }
 
 .ttb-action-pill {

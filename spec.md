@@ -283,7 +283,7 @@ graph TD
 - **Navigation Visibility**: Intentionally omitted from `Navbar.vue` while in testing; accessible directly at `/throughthebible`.
 - **Top Status Bar**:
   - Always displays the **"Number of read-throughs"** status counter (`readThroughCount`).
-  - Translation selector sharing the exact 13 translations and APIs (`src/utils/bibleApi.js`) used by the Scripture Memorizer.
+  - Translation selector sharing the exact 13 translations and APIs (`src/utils/bibleApi.js`) used by the Scripture Memorizer, dynamically resizing its width to fit the full label of the currently selected translation.
   - Bookmarks drawer button, Cross-Device Sync button (`SyncAccountModal.vue`), and "Edit Progress" button.
 - **Interactive Bible Progress Dashboard**:
   - Overall Bible progress bar (`%`, `X / 1,189 chapters`, `Y / 66 books`), Old Testament / New Testament split bars, and "Continue Reading" button pointing to the next unread chapter.
