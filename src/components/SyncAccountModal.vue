@@ -27,7 +27,7 @@
           <p v-if="syncError" class="ttb-form-error">{{ syncError }}</p>
 
           <p class="ttb-muted">
-            Your read-through count, completed chapters, and bookmarks automatically sync across every device signed into this account.
+            {{ syncDescription }}
           </p>
 
           <div class="ttb-sync-actions">
@@ -38,7 +38,7 @@
 
         <form v-else class="ttb-auth-form" @submit.prevent="handleSubmit">
           <p class="ttb-muted">
-            Sign in or create an account to sync your reading progress, bookmarks, and read-through count between your computers and phone.
+            {{ signInDescription }}
           </p>
 
           <div class="ttb-auth-tabs">
@@ -76,6 +76,14 @@ const props = defineProps({
   user: { type: Object, default: null },
   syncStatus: { type: String, default: 'idle' },
   syncError: { type: String, default: '' },
+  syncDescription: {
+    type: String,
+    default: 'Your read-through count, completed chapters, and bookmarks automatically sync across every device signed into this account.'
+  },
+  signInDescription: {
+    type: String,
+    default: 'Sign in or create an account to sync your reading progress, bookmarks, and read-through count between your computers and phone.'
+  },
   signInFn: { type: Function, required: true },
   signUpFn: { type: Function, required: true }
 })

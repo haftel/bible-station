@@ -32,3 +32,30 @@ create policy "Users can update own progress"
   for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Scripture Memorizer cross-device sync
+create table if not exists public.scripture_memory_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  saved_verses jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.scripture_memory_progress enable row level security;
+
+grant select, insert, update on table public.scripture_memory_progress to authenticated;
+
+create policy "Users can view own memory progress"
+  on public.scripture_memory_progress
+  for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own memory progress"
+  on public.scripture_memory_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own memory progress"
+  on public.scripture_memory_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

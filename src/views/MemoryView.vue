@@ -8,6 +8,16 @@
           📱 Using a mobile device? Switch to our mobile-friendly page!
         </router-link>
       </p>
+      <div class="memory-top-actions">
+        <button type="button" class="mem-action-pill" @click="showSavedDrawer = true">
+          <span>Saved Verses</span>
+          <span v-if="savedCounts.all" class="mem-badge-count">{{ savedCounts.all }}</span>
+        </button>
+        <button type="button" class="mem-action-pill" @click="showSyncModal = true">
+          <span class="mem-sync-dot" :class="syncDotClass"></span>
+          <span>{{ user ? 'Synced' : (isSupabaseConfigured ? 'Sign In to Sync' : 'Local Sync') }}</span>
+        </button>
+      </div>
     </header>
 
     <main class="container">
@@ -243,6 +253,27 @@
       <div v-if="hasLoadedVerse" class="post dashboard-container fade-in">
         <div class="dashboard-header">
           <h2>{{ currentRef }}</h2>
+          <div class="dashboard-header-actions">
+            <select
+              v-if="activeSavedVerse"
+              :value="activeSavedVerse.status || 'learning'"
+              class="mem-dash-status-select"
+              aria-label="Memorization status"
+              @change="updateVerseStatus(activeSavedVerse.id, $event.target.value)"
+            >
+              <option value="learning">Learning</option>
+              <option value="reviewing">Reviewing</option>
+              <option value="mastered">Mastered</option>
+            </select>
+            <button
+              type="button"
+              class="mem-save-verse-btn"
+              :class="{ 'is-saved': Boolean(activeSavedVerse) }"
+              @click="handleSaveCurrentVerse"
+            >
+              {{ activeSavedVerse ? 'Saved ✓' : '+ Save Verse' }}
+            </button>
+          </div>
         </div>
 
         <!-- Navigation Tabs (Desktop) -->
@@ -550,6 +581,32 @@
         </div>
       </div>
     </main>
+
+    <SavedVersesDrawer
+      v-if="showSavedDrawer"
+      :verses="savedVerses"
+      :counts="savedCounts"
+      @close="showSavedDrawer = false"
+      @practice="loadSavedVerse"
+      @update-status="updateVerseStatus"
+      @mark-reviewed="markVerseReviewed"
+      @remove="removeSavedVerse"
+    />
+
+    <SyncAccountModal
+      v-if="showSyncModal"
+      :is-supabase-configured="isSupabaseConfigured"
+      :user="user"
+      :sync-status="syncStatus"
+      :sync-error="syncError"
+      sync-description="Your saved memory verses, memorization status, and review progress automatically sync across every device signed into this account."
+      sign-in-description="Sign in or create an account to sync your saved verses and memorization progress between your computers and phone."
+      :sign-in-fn="signInWithEmail"
+      :sign-up-fn="signUpWithEmail"
+      @close="showSyncModal = false"
+      @sign-out="signOut"
+      @sync-now="pullFromSupabase"
+    />
   </div>
 </template>
 
@@ -557,6 +614,9 @@
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { generateWordOptions, cleanBollsVerseText } from '@/composables/useScriptureMemory'
+import { useMemorySync } from '@/composables/useMemorySync'
+import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
+import SyncAccountModal from '@/components/SyncAccountModal.vue'
 
 const route = useRoute()
 
@@ -681,6 +741,7 @@ const handleClickOutside = (event) => {
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
   handleQueryParamVerse()
+  initSync()
 })
 
 onUnmounted(() => {
@@ -1522,6 +1583,88 @@ const revealCurrentWord = () => {
     focusTypeFirstBox()
   })
 }
+
+// ==================== SAVED VERSES & DEVICE SYNC ====================
+const {
+  savedVerses,
+  savedCounts,
+  user,
+  syncStatus,
+  syncError,
+  isSupabaseConfigured,
+  initSync,
+  pullFromSupabase,
+  signInWithEmail,
+  signUpWithEmail,
+  signOut,
+  findMatchingVerse,
+  saveVerse,
+  removeSavedVerse,
+  updateVerseStatus,
+  markVerseReviewed,
+  recordModeCompleted
+} = useMemorySync()
+
+const showSavedDrawer = ref(false)
+const showSyncModal = ref(false)
+
+const syncDotClass = computed(() => {
+  if (!isSupabaseConfigured) return 'dot-local'
+  if (syncStatus.value === 'synced') return 'dot-synced'
+  if (syncStatus.value === 'syncing') return 'dot-syncing'
+  if (syncStatus.value === 'error') return 'dot-error'
+  return 'dot-idle'
+})
+
+const currentVerseMatchParams = computed(() => ({
+  reference: currentRef.value,
+  inputMode: inputMode.value,
+  translationId: selectedTranslation.value,
+  text: currentVerse.value
+}))
+
+const activeSavedVerse = computed(() => {
+  if (!hasLoadedVerse.value) return null
+  return findMatchingVerse(currentVerseMatchParams.value)
+})
+
+const handleSaveCurrentVerse = () => {
+  if (!hasLoadedVerse.value) return
+  if (activeSavedVerse.value) {
+    showSavedDrawer.value = true
+    return
+  }
+  saveVerse(currentVerseMatchParams.value)
+}
+
+const loadSavedVerse = (verse) => {
+  inputMode.value = verse.inputMode === 'custom' ? 'custom' : 'translation'
+  referenceInput.value = verse.reference
+  if (verse.inputMode === 'custom') {
+    customText.value = verse.text
+  } else {
+    selectedTranslation.value = verse.translationId || 'niv2011'
+  }
+  currentRef.value = verse.reference
+  currentVerse.value = verse.text
+  hasLoadedVerse.value = true
+  errorMessage.value = ''
+  initializeDashboard()
+  showSavedDrawer.value = false
+}
+
+watch(fillIsSuccess, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'fill')
+})
+watch(wordChoiceCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'word-choice')
+})
+watch(typeCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type')
+})
+watch(typeFirstCompleted, (val) => {
+  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type-first')
+})
 </script>
 
 <style scoped>
@@ -2453,5 +2596,105 @@ const revealCurrentWord = () => {
   .dashboard-header h2 {
     font-size: 1.5rem;
   }
+}
+
+/* Saved Verses & Cross-Device Sync */
+.memory-top-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 1.1rem;
+}
+
+.mem-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.mem-action-pill:hover {
+  border-color: var(--accent-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.mem-badge-count {
+  background: var(--accent-color);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+}
+
+.mem-sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-local { background: var(--text-light); }
+.dot-idle { background: #94a3b8; }
+.dot-synced { background: var(--secondary-color, #5a7a68); }
+.dot-syncing { background: #f59e0b; }
+.dot-error { background: #dc2626; }
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mem-dash-status-select {
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color, #f7f5f0);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mem-save-verse-btn {
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--accent-color);
+  background: transparent;
+  color: var(--accent-color);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mem-save-verse-btn:hover {
+  background: var(--accent-color);
+  color: #ffffff;
+}
+
+.mem-save-verse-btn.is-saved {
+  background: var(--secondary-color, #5a7a68);
+  border-color: var(--secondary-color, #5a7a68);
+  color: #ffffff;
 }
 </style>
