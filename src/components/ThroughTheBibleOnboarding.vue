@@ -10,6 +10,25 @@
       </div>
 
       <div class="ttb-modal-body">
+        <!-- Quick Actions Banner (Sign In or Start Fresh) -->
+        <div
+          v-if="!allowClose || (!user && isSupabaseConfigured)"
+          class="ttb-quick-actions-banner"
+        >
+          <div v-if="!allowClose" class="ttb-quick-action-row">
+            <span class="ttb-quick-action-label">Just starting?</span>
+            <button type="button" class="ttb-quick-btn" @click="handleStartFresh">
+              Start fresh
+            </button>
+          </div>
+          <div v-if="!user && isSupabaseConfigured" class="ttb-quick-action-row">
+            <span class="ttb-quick-action-label">Already tracking on another device?</span>
+            <button type="button" class="ttb-quick-btn ttb-quick-btn-accent" @click="$emit('open-sync')">
+              Sign in to sync
+            </button>
+          </div>
+        </div>
+
         <!-- Step 1: Past Read-Throughs -->
         <section class="ttb-onboard-section">
           <h3 class="ttb-section-heading">1. How many times have you read through the Bible?</h3>
@@ -132,10 +151,12 @@ import { ALL_BOOKS, TOTAL_CHAPTERS } from '@/utils/bibleApi'
 const props = defineProps({
   initialReadThroughs: { type: Number, default: 0 },
   initialChapters: { type: Object, default: () => ({}) },
-  allowClose: { type: Boolean, default: false }
+  allowClose: { type: Boolean, default: false },
+  user: { type: Object, default: null },
+  isSupabaseConfigured: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['save', 'close'])
+const emit = defineEmits(['save', 'close', 'open-sync'])
 
 const count = ref(props.initialReadThroughs || 0)
 const draftChapters = ref(JSON.parse(JSON.stringify(props.initialChapters || {})))
@@ -224,6 +245,13 @@ const handleSave = () => {
     initialCompletedChapters: draftChapters.value
   })
 }
+
+const handleStartFresh = () => {
+  emit('save', {
+    previousReadThroughs: 0,
+    initialCompletedChapters: {}
+  })
+}
 </script>
 
 <style scoped>
@@ -295,6 +323,60 @@ const handleSave = () => {
   padding: 1.25rem 1.75rem;
   overflow-y: auto;
   flex: 1;
+}
+
+.ttb-quick-actions-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.35rem;
+  background: var(--disclaimer-bg, #f0ece4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ttb-quick-action-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ttb-quick-action-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.ttb-quick-btn {
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ttb-quick-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.ttb-quick-btn-accent {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.ttb-quick-btn-accent:hover {
+  opacity: 0.92;
+  color: #ffffff;
 }
 
 .ttb-onboard-section + .ttb-onboard-section {
