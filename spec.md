@@ -87,8 +87,8 @@ graph TD
   1. `Home` (`/`)
   2. `Scripture Memory Tool` (`/memory`)
   3. `Bible Verses for Feelings` (`/verses-for-feelings`)
-  4. `Devotionals` (`/devotionals`)
-- **Mobile Route Linking**: No link to `/memory/mobile` exists in the global navigation bar; it is linked from the `/memory` page ("Using a mobile device? Switch to our mobile-friendly page!") and accessible by direct URL.
+  4. `Read Through the Bible` (`/throughthebible`)
+- **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`--radius-full`), `--accent-color` text, and `--disclaimer-bg` background.
 - **Mobile Responsiveness**: Clean mobile drawer/toggle for viewports under `768px` with glass-morphism backdrop.
 
@@ -106,13 +106,15 @@ graph TD
   - Subtitle: "Your daily stop for scripture, strength, and spiritual growth."
 - **Welcome Section**:
   - Welcome greeting and site mission text.
-- **Mission Feature Grid** (2-column responsive layout):
+- **Mission Feature Grid** (3-column responsive layout on desktop, stacked on mobile):
   - Card 1: **Memorize the Word** (description with button/link to `/memory`).
-  - Card 2: **Find Encouragement** (description with links to `/verses-for-feelings` and `/devotionals`).
+  - Card 2: **Read Through the Bible** (description with button/link to `/throughthebible`).
+  - Card 3: **Find Encouragement** (description with button/link to `/verses-for-feelings`).
 - **Hero Verse Banner**:
   - Featured verse: *"Your word is a lamp for my feet, a light on my path."* — Psalm 119:105 NIV.
 
 ### 4.2 Devotionals View (`/devotionals` -> `src/views/DevotionalsView.vue`)
+- **Navigation Visibility**: Unlisted from `Navbar.vue` and `HomeView.vue`, while remaining live and accessible directly at `/devotionals`.
 - **Header**: Title "Devotionals".
 - **Disclaimer Banner**: Explains that posts are for encouragement, passion for God's word.
 - **Post List**: Dynamically rendered from `src/data/devotionalsData.js`.
@@ -279,8 +281,8 @@ graph TD
 - **Local Storage Persistence**:
   - Automatically caches the user's active verse reference, translation, and mode into `localStorage` (`biblestation_phone_memory_v1`), allowing seamless resumption when re-opening the web app from a mobile home screen bookmark.
 
-### 4.6 Through the Bible View (`/throughthebible` -> `src/views/ThroughTheBibleView.vue`)
-- **Navigation Visibility**: Intentionally omitted from `Navbar.vue` while in testing; accessible directly at `/throughthebible`.
+### 4.6 Read Through the Bible View (`/throughthebible` -> `src/views/ThroughTheBibleView.vue`)
+- **Navigation Visibility**: Listed in `Navbar.vue` as `Read Through the Bible` and linked from `HomeView.vue`; page `<h1>` header is `"Read Through the Bible"`.
 - **Top Status Bar**:
   - Always displays the **"Number of read-throughs"** status counter (`readThroughCount`).
   - Translation selector sharing the exact 13 translations and APIs (`src/utils/bibleApi.js`) used by the Scripture Memorizer, dynamically resizing its width to fit the full label of the currently selected translation.

@@ -63,7 +63,7 @@ const routes = [
     path: '/throughthebible',
     name: 'ThroughTheBible',
     component: ThroughTheBibleView,
-    meta: { title: 'Through the Bible - Bible Station' }
+    meta: { title: 'Read Through the Bible - Bible Station' }
   },
   {
     path: '/:pathMatch(.*)*',

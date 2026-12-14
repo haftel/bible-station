@@ -48,12 +48,12 @@
           Bible Verses for Feelings
         </router-link>
         <router-link
-          to="/devotionals"
+          to="/throughthebible"
           class="nav-item"
           active-class="nav-item-active"
           @click="closeMenu"
         >
-          Devotionals
+          Read Through the Bible
         </router-link>
       </div>
     </div>
@@ -130,6 +130,7 @@ const closeMenu = () => {
   border-radius: var(--radius-full);
   transition: all var(--transition-base);
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-item:hover {

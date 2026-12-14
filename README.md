@@ -27,7 +27,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   - Thumb-friendly horizontal mode switcher for 5 memory modes (Vanish, Blanks, Word Choice, 1st Letter, Type 1st).
   - Touch-optimized interaction design (16px inputs to prevent iOS browser zoom, 44px+ touch targets, seamless mobile virtual keyboard typing, and celebration dismiss).
   - Local storage persistence to automatically save and restore the last practiced verse across visits, plus **Saved Verses** drawer and **Cross-Device Sync** to keep memorized verses and progress synced with desktop `/memory`.
-- **📖 Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker (currently unlisted from the main navbar for testing) featuring:
+- **📖 Read Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker featuring:
   - **Pre-Reading Chapter Guides**: Curated chapter-by-chapter summaries and historical context across all 66 books (1,189 chapters) before reading.
   - **Dual Reading Modes**: Toggle seamlessly between **Verse-by-Verse** (one verse per page, bottom progress bar, arrow buttons + Left/Right keyboard navigation) and **Full Chapter** reading, with verse bookmarking in both modes.
   - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, quick **"Start fresh"** or **"Sign in to sync"** onboarding options alongside initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.

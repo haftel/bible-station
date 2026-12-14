@@ -21,13 +21,18 @@
         </article>
 
         <article class="feature-card">
+          <h2 class="feature-title">Read Through the Bible</h2>
+          <div class="feature-content">
+            <p>Experience God's word as one unified story from Genesis to Revelation. Our Read Through the Bible tool guides you chapter by chapter with clear summaries, historical context, and progress tracking.</p>
+            <router-link to="/throughthebible" class="feature-btn">Start Reading &rarr;</router-link>
+          </div>
+        </article>
+
+        <article class="feature-card">
           <h2 class="feature-title">Find Encouragement</h2>
           <div class="feature-content">
-            <p>No matter what you are going through, there is something the Lord wants to tell you to encourage you. With our "Verses for Feelings" tool, find the exact verse to speak to you. Also feel free to browse through devotionals for encouragement!</p>
-            <div class="feature-links">
-              <router-link to="/verses-for-feelings" class="feature-btn">Verses for Feelings &rarr;</router-link>
-              <router-link to="/devotionals" class="feature-link-sub">Read Devotionals</router-link>
-            </div>
+            <p>No matter what you are going through, there is something the Lord wants to tell you to encourage you. With our "Verses for Feelings" tool, find the exact verse to speak to you.</p>
+            <router-link to="/verses-for-feelings" class="feature-btn">Verses for Feelings &rarr;</router-link>
           </div>
         </article>
       </div>
@@ -103,9 +108,9 @@
   margin-bottom: 4.5rem;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .mission-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

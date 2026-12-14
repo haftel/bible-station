@@ -40,7 +40,7 @@
         </div>
 
         <div class="ttb-hero-content">
-          <h1 class="ttb-title">Through the Bible</h1>
+          <h1 class="ttb-title">Read Through the Bible</h1>
           <p class="ttb-subtitle">
             Read Scripture chapter by chapter with clear summaries, historical context, and your choice of verse-by-verse or full-chapter reading.
           </p>
