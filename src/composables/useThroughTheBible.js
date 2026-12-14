@@ -33,26 +33,31 @@ function loadLocalState() {
   }
 }
 
+const initial = loadLocalState()
+
+const onboarded = ref(initial.onboarded)
+const readThroughCount = ref(initial.readThroughCount || 0)
+const completedChapters = ref(initial.completedChapters)
+const bookmarks = ref(initial.bookmarks)
+const selectedTranslation = ref(initial.selectedTranslation || 'niv2011')
+const readerMode = ref(initial.readerMode === 'chapter' ? 'chapter' : 'verse')
+const lastRead = ref(initial.lastRead || null)
+const updatedAt = ref(initial.updatedAt || null)
+
+const showCompletionModal = ref(false)
+
+// Supabase Auth & Sync state
+const user = ref(null)
+const syncStatus = ref(isSupabaseConfigured ? 'idle' : 'local-only') // 'local-only' | 'idle' | 'syncing' | 'synced' | 'error'
+const syncError = ref('')
+let syncTimer = null
+let suppressNextSync = false
+let authListenerInitialized = false
+let visibilityListenerInitialized = false
+let inFlightPull = null
+let lastPullAt = 0
+
 export function useThroughTheBible() {
-  const initial = loadLocalState()
-
-  const onboarded = ref(initial.onboarded)
-  const readThroughCount = ref(initial.readThroughCount || 0)
-  const completedChapters = ref(initial.completedChapters)
-  const bookmarks = ref(initial.bookmarks)
-  const selectedTranslation = ref(initial.selectedTranslation || 'niv2011')
-  const readerMode = ref(initial.readerMode === 'chapter' ? 'chapter' : 'verse')
-  const lastRead = ref(initial.lastRead || null)
-  const updatedAt = ref(initial.updatedAt || null)
-
-  const showCompletionModal = ref(false)
-
-  // Supabase Auth & Sync state
-  const user = ref(null)
-  const syncStatus = ref(isSupabaseConfigured ? 'idle' : 'local-only') // 'local-only' | 'idle' | 'syncing' | 'synced' | 'error'
-  const syncError = ref('')
-  let syncTimer = null
-  let suppressNextSync = false
 
   // ==================== COMPUTED PROGRESS ====================
   const totalChaptersRead = computed(() => {
@@ -188,6 +193,10 @@ export function useThroughTheBible() {
   }
 
   const pushToSupabase = async () => {
+    if (syncTimer) {
+      clearTimeout(syncTimer)
+      syncTimer = null
+    }
     if (!supabase || !user.value) return
     syncStatus.value = 'syncing'
     syncError.value = ''
@@ -227,52 +236,64 @@ export function useThroughTheBible() {
 
   const pullFromSupabase = async () => {
     if (!supabase || !user.value) return
-    syncStatus.value = 'syncing'
-    syncError.value = ''
-    try {
-      const { data, error } = await supabase
-        .from('through_the_bible_progress')
-        .select('*')
-        .eq('user_id', user.value.id)
-        .maybeSingle()
+    if (inFlightPull) return inFlightPull
 
-      if (error) throw error
+    inFlightPull = (async () => {
+      syncStatus.value = 'syncing'
+      syncError.value = ''
+      try {
+        const { data, error } = await supabase
+          .from('through_the_bible_progress')
+          .select('*')
+          .eq('user_id', user.value.id)
+          .maybeSingle()
 
-      if (!data) {
-        // First time syncing this account: push local state up
-        await pushToSupabase()
-        return
+        if (error) throw error
+
+        if (!data) {
+          // First time syncing this account: push local state up
+          await pushToSupabase()
+          return
+        }
+
+        const remoteTime = data.updated_at ? new Date(data.updated_at).getTime() : 0
+        const localTime = updatedAt.value ? new Date(updatedAt.value).getTime() : 0
+
+        if (remoteTime >= localTime || !onboarded.value) {
+          suppressNextSync = true
+          try {
+            onboarded.value = Boolean(data.onboarded)
+            readThroughCount.value = data.read_through_count ?? 0
+            completedChapters.value = data.completed_chapters && typeof data.completed_chapters === 'object'
+              ? data.completed_chapters
+              : {}
+            bookmarks.value = Array.isArray(data.bookmarks) ? data.bookmarks : []
+            selectedTranslation.value = data.selected_translation || 'niv2011'
+            readerMode.value = data.reader_mode === 'chapter' ? 'chapter' : 'verse'
+            lastRead.value = data.last_read || null
+            updatedAt.value = data.updated_at || new Date().toISOString()
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()))
+          } finally {
+            suppressNextSync = false
+          }
+        } else {
+          await pushToSupabase()
+        }
+        syncStatus.value = 'synced'
+      } catch (err) {
+        console.error('Supabase sync pull error:', err)
+        syncStatus.value = 'error'
+        syncError.value = err.message || 'Could not load cloud progress'
+      } finally {
+        lastPullAt = Date.now()
+        inFlightPull = null
       }
+    })()
 
-      const remoteTime = data.updated_at ? new Date(data.updated_at).getTime() : 0
-      const localTime = updatedAt.value ? new Date(updatedAt.value).getTime() : 0
-
-      if (remoteTime >= localTime || !onboarded.value) {
-        suppressNextSync = true
-        onboarded.value = Boolean(data.onboarded)
-        readThroughCount.value = data.read_through_count ?? 0
-        completedChapters.value = data.completed_chapters && typeof data.completed_chapters === 'object'
-          ? data.completed_chapters
-          : {}
-        bookmarks.value = Array.isArray(data.bookmarks) ? data.bookmarks : []
-        selectedTranslation.value = data.selected_translation || 'niv2011'
-        readerMode.value = data.reader_mode === 'chapter' ? 'chapter' : 'verse'
-        lastRead.value = data.last_read || null
-        updatedAt.value = data.updated_at || new Date().toISOString()
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()))
-        suppressNextSync = false
-      } else {
-        await pushToSupabase()
-      }
-      syncStatus.value = 'synced'
-    } catch (err) {
-      console.error('Supabase sync pull error:', err)
-      syncStatus.value = 'error'
-      syncError.value = err.message || 'Could not load cloud progress'
-    }
+    return inFlightPull
   }
 
-  // Initialize Supabase auth listener
+  // Initialize Supabase auth listener and tab-resume sync
   const initSync = async () => {
     if (!supabase) return
     const { data: { session } } = await supabase.auth.getSession()
@@ -280,14 +301,31 @@ export function useThroughTheBible() {
     if (user.value) {
       await pullFromSupabase()
     }
-    supabase.auth.onAuthStateChange(async (_event, session) => {
-      user.value = session?.user ?? null
-      if (user.value) {
+
+    if (!authListenerInitialized) {
+      authListenerInitialized = true
+      supabase.auth.onAuthStateChange(async (event, sessionData) => {
+        user.value = sessionData?.user ?? null
+        if (!user.value) {
+          syncStatus.value = 'idle'
+          return
+        }
+        if (event === 'INITIAL_SESSION') return
         await pullFromSupabase()
-      } else {
-        syncStatus.value = 'idle'
+      })
+    }
+
+    if (!visibilityListenerInitialized && typeof window !== 'undefined') {
+      visibilityListenerInitialized = true
+      const pullOnResume = () => {
+        if (document.visibilityState === 'hidden') return
+        if (!user.value || syncTimer || inFlightPull) return
+        if (Date.now() - lastPullAt < 2000) return
+        pullFromSupabase()
       }
-    })
+      document.addEventListener('visibilitychange', pullOnResume)
+      window.addEventListener('focus', pullOnResume)
+    }
   }
 
   const signInWithEmail = async (email, password) => {
@@ -417,7 +455,7 @@ export function useThroughTheBible() {
 
   watch([selectedTranslation, readerMode], () => {
     scheduleSync()
-  })
+  }, { flush: 'sync' })
 
   return {
     onboarded,

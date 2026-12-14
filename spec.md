@@ -298,8 +298,9 @@ graph TD
   - **Bookmarking**: Users can bookmark/unbookmark any verse in either mode and manage saved verses in `src/components/BookmarksDrawer.vue`.
 - **Completion Celebration Pop-up**:
   - Triggered when all 1,189 chapters (66 books) are completed, displaying *"Congratulations! You have completed your read-through of the Bible!"*, *"Times read: [N]"*, and a **"Read Again"** button that increments `readThroughCount` and resets current progress.
-- **Cross-Device Sync (`src/utils/supabaseClient.js`, `supabase/schema.sql`)**:
+- **Cross-Device Sync (`src/utils/supabaseClient.js`, `src/composables/useThroughTheBible.js`, `supabase/schema.sql`)**:
   - Persists immediately to `localStorage` (`bible_station_ttb_v1`) and syncs automatically to Supabase (`through_the_bible_progress` table with RLS) when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured and the user is signed in.
+  - Uses singleton reactive state, single-registration auth/visibility listeners, sync-flushed preference watchers (so pulled translation/mode updates do not bump local `updatedAt`), and in-flight pull deduplication to automatically pull remote progress on page load, auth refresh, and tab/app resume.
 
 ---
 
