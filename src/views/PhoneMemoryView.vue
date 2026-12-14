@@ -711,22 +711,6 @@ const handleQueryParamVerse = async () => {
   return false
 }
 
-// Initialize on mount
-onMounted(async () => {
-  initSync()
-  loadFromStorage()
-  const loadedFromQuery = await handleQueryParamVerse()
-  if (!loadedFromQuery) {
-    await fetchVerse()
-  }
-})
-
-watch(() => route.query.ref, async (newRef) => {
-  if (newRef) {
-    await handleQueryParamVerse()
-  }
-})
-
 // Saved Verses & Cross-Device Sync
 const {
   savedVerses,
@@ -750,6 +734,22 @@ const {
 
 const showSavedDrawer = ref(false)
 const showSyncModal = ref(false)
+
+// Initialize on mount
+onMounted(async () => {
+  initSync()
+  loadFromStorage()
+  const loadedFromQuery = await handleQueryParamVerse()
+  if (!loadedFromQuery) {
+    await fetchVerse()
+  }
+})
+
+watch(() => route.query.ref, async (newRef) => {
+  if (newRef) {
+    await handleQueryParamVerse()
+  }
+})
 
 const syncDotClass = computed(() => {
   if (!isSupabaseConfigured) return 'dot-local'
@@ -802,9 +802,6 @@ watch(fillIsSuccess, (val) => {
 })
 watch(wordChoiceCompleted, (val) => {
   if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'word-choice')
-})
-watch(typeCompleted, (val) => {
-  if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type')
 })
 watch(typeFirstCompleted, (val) => {
   if (val && hasLoadedVerse.value) recordModeCompleted(currentVerseMatchParams.value, 'type-first')
