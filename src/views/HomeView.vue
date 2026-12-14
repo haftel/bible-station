@@ -23,7 +23,7 @@
         <article class="feature-card">
           <h2 class="feature-title">Read Through the Bible</h2>
           <div class="feature-content">
-            <p>Experience God's word as one unified story from Genesis to Revelation. Our Read Through the Bible tool guides you chapter by chapter with clear summaries, historical context, and progress tracking.</p>
+            <p>Begin your journey through God's word in its entirety. Our Read Through the Bible tool guides you chapter by chapter with summaries, historical context, and progress tracking. Choose which translation to read from over a dozen options.</p>
             <router-link to="/throughthebible" class="feature-btn">Start Reading &rarr;</router-link>
           </div>
         </article>
