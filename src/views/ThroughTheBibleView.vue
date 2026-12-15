@@ -111,6 +111,9 @@
             <button type="button" class="ttb-filter-tab" :class="{ active: testamentFilter === 'NT' }" @click="testamentFilter = 'NT'">
               New Testament (27)
             </button>
+            <button type="button" class="ttb-filter-tab" :class="{ active: testamentFilter === 'UNCOMPLETED' }" @click="testamentFilter = 'UNCOMPLETED'">
+              Uncompleted Books ({{ uncompletedBooksCount }})
+            </button>
           </div>
 
           <input
@@ -121,7 +124,7 @@
           />
         </div>
 
-        <div class="ttb-books-grid">
+        <div v-if="filteredBooks.length" class="ttb-books-grid">
           <div
             v-for="book in filteredBooks"
             :key="book.id"
@@ -183,6 +186,14 @@
             </div>
           </div>
         </div>
+
+        <p v-else class="ttb-books-empty">
+          {{
+            testamentFilter === 'UNCOMPLETED' && !bookSearch.trim()
+              ? 'All 66 books are completed!'
+              : 'No books match your current filter.'
+          }}
+        </p>
       </div>
     </section>
 
@@ -321,10 +332,16 @@ const selectedTranslationLabel = computed(() => {
   return found ? found.label : selectedTranslation.value
 })
 
+const uncompletedBooksCount = computed(() => ALL_BOOKS.length - completedBooksCount.value)
+
 const filteredBooks = computed(() => {
   const q = bookSearch.value.trim().toLowerCase()
   return ALL_BOOKS.filter(b => {
-    if (testamentFilter.value !== 'ALL' && b.testament !== testamentFilter.value) return false
+    if (testamentFilter.value === 'UNCOMPLETED') {
+      if (isBookCompleted(b.id)) return false
+    } else if (testamentFilter.value !== 'ALL' && b.testament !== testamentFilter.value) {
+      return false
+    }
     if (q && !b.name.toLowerCase().includes(q)) return false
     return true
   })
@@ -722,6 +739,13 @@ watch(onboarded, (isNowOnboarded) => {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 0.95rem;
   align-items: start;
+}
+
+.ttb-books-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-light);
+  font-size: 0.95rem;
 }
 
 .ttb-book-card {

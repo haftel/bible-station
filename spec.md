@@ -289,7 +289,7 @@ graph TD
   - Bookmarks drawer button, Cross-Device Sync button (`SyncAccountModal.vue`), and "Edit Progress" button.
 - **Interactive Bible Progress Dashboard**:
   - Overall Bible progress bar (`%`, `X / 1,189 chapters`, `Y / 66 books`), Old Testament / New Testament split bars, and "Continue Reading" button pointing to the next unread chapter.
-  - Filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, search input) with per-book progress bars and expandable chapter grids to open any chapter or toggle individual chapters/books read.
+  - Filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, `Uncompleted Books`, search input) with per-book progress bars and expandable chapter grids to open any chapter or toggle individual chapters/books read. Selecting `Uncompleted Books` displays only books that are not yet completed in canonical Bible order.
 - **Onboarding Wizard (`src/components/ThroughTheBibleOnboarding.vue`)**:
   - Appears on first visit (`!onboarded`), featuring a top quick-actions banner with **"Just starting? Start fresh"** (one-click zero-progress start) and **"Sign in to sync"** (opens `SyncAccountModal.vue` and automatically closes onboarding if the signed-in account is already onboarded), plus the 2-step form for past read-throughs and checking off books or individual chapters.
 - **Chapter Guide & Dual-Mode Reader (`src/components/ChapterReaderModal.vue`)**:
