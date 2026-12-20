@@ -69,7 +69,7 @@
           </div>
 
           <div class="ttb-main-bar-track" role="progressbar" :aria-valuenow="overallPercent" aria-valuemin="0" aria-valuemax="100">
-            <div class="ttb-main-bar-fill" :style="{ width: `${overallPercent}%` }"></div>
+            <div class="ttb-main-bar-fill" :class="{ 'is-complete': TOTAL_CHAPTERS > 0 && totalChaptersRead >= TOTAL_CHAPTERS }" :style="{ width: `${overallPercent}%` }"></div>
           </div>
 
           <div class="ttb-split-bars">
@@ -79,7 +79,7 @@
                 <span>{{ otProgress.read }} / {{ otProgress.total }} ch ({{ otProgress.percent }}%)</span>
               </div>
               <div class="ttb-mini-track">
-                <div class="ttb-mini-fill ttb-ot-fill" :style="{ width: `${otProgress.percent}%` }"></div>
+                <div class="ttb-mini-fill" :class="{ 'is-complete': otProgress.total > 0 && otProgress.read >= otProgress.total }" :style="{ width: `${otProgress.percent}%` }"></div>
               </div>
             </div>
 
@@ -89,7 +89,7 @@
                 <span>{{ ntProgress.read }} / {{ ntProgress.total }} ch ({{ ntProgress.percent }}%)</span>
               </div>
               <div class="ttb-mini-track">
-                <div class="ttb-mini-fill ttb-nt-fill" :style="{ width: `${ntProgress.percent}%` }"></div>
+                <div class="ttb-mini-fill" :class="{ 'is-complete': ntProgress.total > 0 && ntProgress.read >= ntProgress.total }" :style="{ width: `${ntProgress.percent}%` }"></div>
               </div>
             </div>
           </div>
@@ -650,9 +650,13 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-main-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-color) 0%, var(--secondary-color) 100%);
+  background: var(--accent-color);
   border-radius: var(--radius-full);
   transition: width 0.4s ease;
+}
+
+.ttb-main-bar-fill.is-complete {
+  background: var(--secondary-color);
 }
 
 .ttb-split-bars {
@@ -680,12 +684,14 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-mini-fill {
   height: 100%;
+  background: var(--accent-color);
   border-radius: var(--radius-full);
   transition: width 0.35s ease;
 }
 
-.ttb-ot-fill { background: var(--accent-color); }
-.ttb-nt-fill { background: var(--secondary-color); }
+.ttb-mini-fill.is-complete {
+  background: var(--secondary-color);
+}
 
 /* Book Explorer */
 .ttb-explorer {
@@ -822,9 +828,13 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-book-bar-fill {
   height: 100%;
-  background: var(--secondary-color);
+  background: var(--accent-color);
   border-radius: var(--radius-full);
   transition: width 0.25s ease;
+}
+
+.ttb-book-card.is-complete .ttb-book-bar-fill {
+  background: var(--secondary-color);
 }
 
 /* Expanded Chapters Panel */
