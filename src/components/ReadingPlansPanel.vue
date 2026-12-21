@@ -54,8 +54,7 @@
             <span class="rp-day-label">Day {{ selectedDayNumber }} of {{ activeDays.length }}</span>
             <span v-if="selectedDayDate" class="rp-day-date">{{ selectedDayDate }}</span>
             <span class="rp-day-meta">
-              • {{ selectedDayKeys.length }} ch
-              • ~{{ selectedDayWords.toLocaleString() }} words (~{{ selectedDayMinutes }} min)
+              • {{ selectedDayKeys.length }} {{ selectedDayKeys.length === 1 ? 'chapter' : 'chapters' }}
             </span>
           </div>
           <button
