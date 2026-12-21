@@ -59,3 +59,31 @@ create policy "Users can update own memory progress"
   for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Reading Plans cross-device sync
+create table if not exists public.reading_plans_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  plans jsonb not null default '[]'::jsonb,
+  active_plan_id text default null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.reading_plans_progress enable row level security;
+
+grant select, insert, update on table public.reading_plans_progress to authenticated;
+
+create policy "Users can view own reading plans"
+  on public.reading_plans_progress
+  for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own reading plans"
+  on public.reading_plans_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own reading plans"
+  on public.reading_plans_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

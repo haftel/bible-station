@@ -97,9 +97,51 @@
       </div>
     </section>
 
-    <!-- Book & Chapter Explorer -->
+    <!-- Section Switcher: Books vs Reading Plans -->
     <section class="ttb-explorer">
       <div class="ttb-container">
+        <div class="ttb-section-switch" role="tablist" aria-label="Through the Bible sections">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeSection === 'books'"
+            class="ttb-section-tab"
+            :class="{ active: activeSection === 'books' }"
+            @click="activeSection = 'books'"
+          >
+            Books &amp; Chapters
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeSection === 'plans'"
+            class="ttb-section-tab"
+            :class="{ active: activeSection === 'plans' }"
+            @click="activeSection = 'plans'"
+          >
+            Reading Plans
+            <span v-if="plans.length" class="ttb-badge-count">{{ plans.length }}</span>
+          </button>
+        </div>
+
+        <ReadingPlansPanel
+          v-if="activeSection === 'plans'"
+          :plans="plans"
+          :active-plan="activePlan"
+          :completed-chapters="completedChapters"
+          :get-plan-stats="getPlanStats"
+          :is-chapter-read="isChapterRead"
+          :start-premade-plan="startPremadePlan"
+          :create-plan="createPlan"
+          :set-active-plan="setActivePlan"
+          :delete-plan="deletePlan"
+          :toggle-plan-chapter="togglePlanChapter"
+          :toggle-plan-day="togglePlanDay"
+          :mark-chapter-read="markChapterRead"
+          @open-chapter="({ book, chapter }) => openChapter(book, chapter)"
+        />
+
+        <template v-else>
         <div class="ttb-explorer-toolbar">
           <div class="ttb-filter-tabs">
             <button type="button" class="ttb-filter-tab" :class="{ active: testamentFilter === 'ALL' }" @click="testamentFilter = 'ALL'">
@@ -194,6 +236,7 @@
               : 'No books match your current filter.'
           }}
         </p>
+        </template>
       </div>
     </section>
 
@@ -245,7 +288,7 @@
       :sign-up-fn="signUpWithEmail"
       @close="showSyncModal = false"
       @sign-out="signOut"
-      @sync-now="pullFromSupabase"
+      @sync-now="handleSyncNow"
     />
 
     <!-- Bible Completion Celebration Pop-up -->
@@ -275,13 +318,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
 import { useThroughTheBible } from '@/composables/useThroughTheBible'
+import { useReadingPlans } from '@/composables/useReadingPlans'
 import ThroughTheBibleOnboarding from '@/components/ThroughTheBibleOnboarding.vue'
 import ChapterReaderModal from '@/components/ChapterReaderModal.vue'
 import BookmarksDrawer from '@/components/BookmarksDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
+import ReadingPlansPanel from '@/components/ReadingPlansPanel.vue'
 
 const {
   onboarded,
@@ -319,6 +365,24 @@ const {
   removeBookmark
 } = useThroughTheBible()
 
+const route = useRoute()
+
+const {
+  plans,
+  activePlan,
+  pullFromSupabase: pullPlansFromSupabase,
+  maybePullOnResume: pullPlansOnResume,
+  getPlanStats,
+  startPremadePlan,
+  createPlan,
+  setActivePlan,
+  deletePlan,
+  togglePlanChapter,
+  togglePlanDay,
+  syncReadFromReader
+} = useReadingPlans()
+
+const activeSection = ref(route.query.tab === 'plans' ? 'plans' : 'books')
 const showOnboarding = ref(!onboarded.value)
 const showBookmarks = ref(false)
 const showSyncModal = ref(false)
@@ -370,6 +434,7 @@ const handleOnboardingSave = (payload) => {
 
 const handleChapterComplete = ({ bookId, chapter }) => {
   markChapterRead(bookId, chapter)
+  syncReadFromReader(bookId, chapter)
 
   // Advance to next chapter or next book automatically
   const idx = ALL_BOOKS.findIndex(b => b.id === bookId)
@@ -396,8 +461,42 @@ const handleOpenBookmark = (bm) => {
   openChapter(book, bm.chapter, bm.verse)
 }
 
-onMounted(() => {
-  initSync()
+const handleSyncNow = async () => {
+  await Promise.all([pullFromSupabase(), pullPlansFromSupabase()])
+}
+
+const onVisibilityOrFocus = () => {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+  pullPlansOnResume()
+}
+
+onMounted(async () => {
+  await initSync()
+  if (user.value) {
+    pullPlansFromSupabase()
+  }
+  if (typeof window !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityOrFocus)
+    window.addEventListener('focus', onVisibilityOrFocus)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    document.removeEventListener('visibilitychange', onVisibilityOrFocus)
+    window.removeEventListener('focus', onVisibilityOrFocus)
+  }
+})
+
+watch(user, (u) => {
+  if (u) {
+    pullPlansFromSupabase()
+  }
+})
+
+watch(() => route.query.tab, (tab) => {
+  if (tab === 'plans') activeSection.value = 'plans'
+  else if (tab === 'books') activeSection.value = 'books'
 })
 
 watch(onboarded, (isNowOnboarded) => {
@@ -412,6 +511,37 @@ watch(onboarded, (isNowOnboarded) => {
   min-height: 100%;
   background: var(--bg-color, #fafafa);
   padding-bottom: 4rem;
+}
+
+.ttb-section-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: var(--disclaimer-bg, #f0ece4);
+  padding: 0.3rem;
+  border-radius: 999px;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(44, 44, 44, 0.08);
+}
+
+.ttb-section-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.25rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-light, #6b6560);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ttb-section-tab.active {
+  background: #fff;
+  color: var(--accent-color, #3d6b6e);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .ttb-container {
