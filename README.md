@@ -171,6 +171,18 @@ Deployments are fully automated via GitHub Actions on every commit to the `main`
 
 ---
 
+## 📅 Reading Plans (Cross-Device Sync)
+
+Available inside **Read Through the Bible** (`/throughthebible` → **Reading Plans** tab, or `/reading-plans`) on the website and inside the **Read Bible** tab on both the iOS and Android apps:
+
+- **9 Pre-made Plans** (all 1,189 chapters, zero repeats, balanced by chapter word count): **Bible in a Year (365d)**, **Bible in 6 Months (180d)**, and **Bible in 2 Months (60d)** — each in **In Order**, **Chronological**, and **Traditional** (OT + NT + evenly spaced Psalms & Proverbs) styles.
+- **Automatic Plan Creator**: Build a length-balanced plan from **unread chapters** or the **full Bible**, ordered canonically or chronologically, with a live daily pace preview (e.g., `"About 5 chapters each day"`).
+- **Custom Plan Creator**: Pick any subset of books, choose your duration, and optionally sort chosen chapters in **Bible Order** or **Chronological Order**.
+- **Two-Way Progress**: Checking off chapters or days in a Reading Plan also marks them read in Through the Bible.
+- **Cloud Sync**: Run the `reading_plans_progress` SQL block in `supabase/schema.sql` inside your Supabase project's SQL Editor to enable sync across web, iOS, and Android.
+
+---
+
 ## 📋 Governance & Specifications
 
 - **[spec.md](spec.md)**: Exhaustive functional and technical specification detailing all system behavior, components, and game algorithms.

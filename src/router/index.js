@@ -66,6 +66,10 @@ const routes = [
     meta: { title: 'Read Through the Bible - Bible Station' }
   },
   {
+    path: '/reading-plans',
+    redirect: { path: '/throughthebible', query: { tab: 'plans' } }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }
