@@ -5,6 +5,8 @@ import {
   chapterKey,
   parseChapterKey,
   getPlanDays,
+  getStartDateForDayOnToday,
+  getSuggestedDayNumber,
   getTodayDateString
 } from '@/utils/readingPlanGenerator'
 
@@ -255,6 +257,23 @@ export function useReadingPlans() {
     scheduleSync()
   }
 
+  const catchUpPlan = (planId) => {
+    const idx = plans.value.findIndex(p => p.id === planId)
+    if (idx < 0) return null
+    const plan = plans.value[idx]
+    const targetDay = getSuggestedDayNumber(plan)
+    const newStartDate = getStartDateForDayOnToday(targetDay)
+    const nextPlans = [...plans.value]
+    nextPlans[idx] = {
+      ...plan,
+      startDate: newStartDate,
+      updatedAt: new Date().toISOString()
+    }
+    plans.value = nextPlans
+    scheduleSync()
+    return targetDay
+  }
+
   const togglePlanChapter = (planId, bookId, chapter, markChapterReadFn) => {
     const key = chapterKey(bookId, chapter)
     const idx = plans.value.findIndex(p => p.id === planId)
@@ -351,6 +370,7 @@ export function useReadingPlans() {
     createPlan,
     setActivePlan,
     deletePlan,
+    catchUpPlan,
     togglePlanChapter,
     markPlanChapterComplete,
     togglePlanDay,

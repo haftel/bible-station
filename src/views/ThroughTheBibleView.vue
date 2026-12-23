@@ -135,6 +135,7 @@
           :create-plan="createPlan"
           :set-active-plan="setActivePlan"
           :delete-plan="deletePlan"
+          :catch-up-plan="catchUpPlan"
           :toggle-plan-chapter="togglePlanChapter"
           :toggle-plan-day="togglePlanDay"
           :mark-chapter-read="markChapterRead"
@@ -377,6 +378,7 @@ const {
   createPlan,
   setActivePlan,
   deletePlan,
+  catchUpPlan,
   togglePlanChapter,
   togglePlanDay,
   syncReadFromReader

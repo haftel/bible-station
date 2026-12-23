@@ -38,6 +38,24 @@
         ></div>
       </div>
 
+      <div class="rp-active-actions">
+        <button
+          v-if="showCatchUp"
+          type="button"
+          class="rp-catchup-btn"
+          @click="handleCatchUp(activePlan.id)"
+        >
+          Catch Up to Day {{ firstUnreadDay }}
+        </button>
+        <button
+          type="button"
+          class="rp-active-delete-btn"
+          @click="promptDeletePlan(activePlan)"
+        >
+          Delete Plan
+        </button>
+      </div>
+
       <!-- Day Spotlight -->
       <div class="rp-day-spotlight">
         <div class="rp-day-nav">
@@ -179,7 +197,7 @@
             <button
               type="button"
               class="rp-delete-btn"
-              @click="handleDeletePlan(p)"
+              @click="promptDeletePlan(p)"
               aria-label="Delete plan"
               title="Delete plan"
             >
@@ -245,6 +263,33 @@
       @close="showCreateModal = false"
       @create="handleCreatePlan"
     />
+
+    <!-- Delete Plan Confirmation Modal -->
+    <div
+      v-if="planToDelete"
+      class="rp-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rp-delete-modal-title"
+      @click.self="planToDelete = null"
+    >
+      <div class="rp-confirm-modal">
+        <h3 id="rp-delete-modal-title" class="rp-confirm-title">Delete Reading Plan?</h3>
+        <p class="rp-confirm-body">
+          Are you sure you want to delete <strong>"{{ planToDelete.title }}"</strong>?
+          This will remove the plan even if it isn't finished, but chapters already marked read in
+          Through the Bible will stay marked read.
+        </p>
+        <div class="rp-confirm-actions">
+          <button type="button" class="rp-btn-ghost" @click="planToDelete = null">
+            Cancel
+          </button>
+          <button type="button" class="rp-confirm-delete-btn" @click="confirmDeletePlan">
+            Delete Plan
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -261,6 +306,7 @@ import {
   getPlanDayDate,
   getPlanDays,
   getSuggestedDayNumber,
+  isPlanBehindToday,
   parseChapterKey
 } from '@/utils/readingPlanGenerator'
 import CreateReadingPlanModal from '@/components/CreateReadingPlanModal.vue'
@@ -275,6 +321,7 @@ const props = defineProps({
   createPlan: { type: Function, required: true },
   setActivePlan: { type: Function, required: true },
   deletePlan: { type: Function, required: true },
+  catchUpPlan: { type: Function, required: true },
   togglePlanChapter: { type: Function, required: true },
   togglePlanDay: { type: Function, required: true },
   markChapterRead: { type: Function, required: true }
@@ -295,6 +342,7 @@ const selectedDayNumber = ref(1)
 const showSchedule = ref(false)
 const scheduleLimit = ref(60)
 const jumpDayInput = ref(1)
+const planToDelete = ref(null)
 
 const filteredPremadePlans = computed(() =>
   PREMADE_PLANS.filter(p => p.durationKey === selectedDuration.value)
@@ -303,6 +351,8 @@ const filteredPremadePlans = computed(() =>
 const activeDays = computed(() => getPlanDays(props.activePlan))
 const activeStats = computed(() => props.getPlanStats(props.activePlan))
 const activeCompletedSet = computed(() => new Set(props.activePlan?.completedItems || []))
+const firstUnreadDay = computed(() => (props.activePlan ? getSuggestedDayNumber(props.activePlan) : 1))
+const showCatchUp = computed(() => isPlanBehindToday(props.activePlan))
 
 watch(
   () => props.activePlan?.id,
@@ -405,9 +455,21 @@ const handleCreatePlan = (payload) => {
   showCreateModal.value = false
 }
 
-const handleDeletePlan = (plan) => {
-  if (window.confirm(`Delete "${plan.title}"? This will not unmark chapters already read in Through the Bible.`)) {
-    props.deletePlan(plan.id)
+const promptDeletePlan = (plan) => {
+  planToDelete.value = plan
+}
+
+const confirmDeletePlan = () => {
+  if (!planToDelete.value) return
+  props.deletePlan(planToDelete.value.id)
+  planToDelete.value = null
+}
+
+const handleCatchUp = (planId) => {
+  const targetDay = props.catchUpPlan(planId)
+  if (typeof targetDay === 'number') {
+    selectedDayNumber.value = targetDay
+    jumpDayInput.value = targetDay
   }
 }
 </script>
@@ -522,6 +584,103 @@ const handleDeletePlan = (plan) => {
 
 .rp-progress-fill.is-complete {
   background: var(--secondary-color);
+}
+
+.rp-active-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.rp-catchup-btn {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-color);
+  background: rgba(61, 107, 110, 0.1);
+  color: var(--accent-color);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.rp-catchup-btn:hover {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.rp-active-delete-btn {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 73, 73, 0.35);
+  background: transparent;
+  color: #a04949;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.rp-active-delete-btn:hover {
+  background: rgba(160, 73, 73, 0.08);
+  border-color: #a04949;
+}
+
+.rp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(20, 20, 20, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.rp-confirm-modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-color);
+  border: 1px solid rgba(44, 44, 44, 0.12);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.rp-confirm-title {
+  font-family: var(--heading-font);
+  font-size: 1.3rem;
+  margin: 0 0 0.6rem;
+  color: var(--text-main);
+}
+
+.rp-confirm-body {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-light);
+}
+
+.rp-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.rp-confirm-delete-btn {
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  border: none;
+  background: #a04949;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.rp-confirm-delete-btn:hover {
+  background: #873a3a;
 }
 
 .rp-day-spotlight {

@@ -179,6 +179,7 @@ Available inside **Read Through the Bible** (`/throughthebible` → **Reading Pl
 - **Automatic Plan Creator**: Build a length-balanced plan from **unread chapters** or the **full Bible**, ordered canonically or chronologically, with a live daily pace preview (e.g., `"About 5 chapters each day"`).
 - **Custom Plan Creator**: Pick any subset of books, choose your duration, and optionally sort chosen chapters in **Bible Order** or **Chronological Order**.
 - **Two-Way Progress**: Checking off chapters or days in a Reading Plan also marks them read in Through the Bible.
+- **Plan Management**: Delete any reading plan (even unfinished or your sole active plan) with a confirmation dialog that preserves Through the Bible read marks, and use **Catch Up** when behind schedule to shift your next unread day to today.
 - **Cloud Sync**: Run the `reading_plans_progress` SQL block in `supabase/schema.sql` inside your Supabase project's SQL Editor to enable sync across web, iOS, and Android.
 
 ---

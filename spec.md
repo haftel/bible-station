@@ -368,7 +368,11 @@ All 9 plans cover every one of the 1,189 Bible chapters exactly once with zero r
 - Deterministic contiguous partitioning (`balancePartition`) never splits a chapter across days, choosing the boundary that minimizes absolute deviation from `remainingWeight / remainingDays` (handling long chapters such as Psalm 119 or Numbers 7 gracefully).
 - For tracks where `chapterCount < numDays` (such as NT or Psalms/Proverbs in a 365-day Traditional plan), `distributeEvenly` spreads chapters uniformly across the plan duration without repeating any chapter.
 
-### 6.5 Supabase Sync Schema
+### 6.5 Plan Management (Delete & Catch Up)
+- **Delete Any Plan**: Users can delete any reading plan—including unfinished plans and when only one plan exists—via a **Delete Plan** button on the active plan card as well as **Delete** controls inside the saved plans switcher (`plans.length > 1`). Deletion always requires explicit confirmation (styled in-app confirmation modal on Web; native alert dialog on iOS and Android) stating that chapters already marked read in **Through the Bible** remain marked read.
+- **Catch Up**: When an active plan is behind schedule (its earliest incomplete day's scheduled date is before today), a **Catch Up to Day N** button appears on the active plan card. Activating it shifts `startDate` to `today - (firstUnreadDay - 1) days`, moves the day spotlight to that unread day, leaves completed items intact, and syncs via the existing `reading_plans_progress` payload without schema changes.
+
+### 6.6 Supabase Sync Schema
 Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RLS policies for `select`, `insert`, and `update` scoped to `auth.uid() = user_id`:
 - `user_id uuid primary key references auth.users(id) on delete cascade`
 - `plans jsonb not null default '[]'::jsonb` (pre-made plans store `presetId` with empty `days` array and regenerate deterministically locally to minimize payload size; auto/custom plans store compact `["GEN:1", ...]` day arrays)
