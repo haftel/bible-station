@@ -235,6 +235,33 @@ export function getTodayDateString() {
   return `${y}-${m}-${day}`
 }
 
+export function addDaysToDateString(dateStr, deltaDays) {
+  if (!dateStr) return null
+  const [y, m, d] = dateStr.split('-').map(Number)
+  if (!y || !m || !d) return null
+  const dt = new Date(y, m - 1, d + deltaDays)
+  const ry = dt.getFullYear()
+  const rm = String(dt.getMonth() + 1).padStart(2, '0')
+  const rd = String(dt.getDate()).padStart(2, '0')
+  return `${ry}-${rm}-${rd}`
+}
+
+export function getStartDateForDayOnToday(dayNumber, todayStr = getTodayDateString()) {
+  return addDaysToDateString(todayStr, -(Math.max(1, dayNumber) - 1)) || todayStr
+}
+
+export function isPlanBehindToday(plan, todayStr = getTodayDateString()) {
+  if (!plan || !plan.startDate) return false
+  const days = getPlanDays(plan)
+  if (!days.length) return false
+  const completedSet = new Set(plan.completedItems || [])
+  const hasUnread = days.some(list => list.length > 0 && list.some(k => !completedSet.has(k)))
+  if (!hasUnread) return false
+  const suggestedDay = getSuggestedDayNumber(plan)
+  const scheduledDateStr = addDaysToDateString(plan.startDate, suggestedDay - 1)
+  return Boolean(scheduledDateStr && scheduledDateStr < todayStr)
+}
+
 export function getPlanDayDate(startDateStr, dayNumber) {
   if (!startDateStr) return null
   const [y, m, d] = startDateStr.split('-').map(Number)
