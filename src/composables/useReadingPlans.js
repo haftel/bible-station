@@ -4,10 +4,13 @@ import { PREMADE_PLANS } from '@/data/readingPlanData'
 import {
   chapterKey,
   parseChapterKey,
+  distributeEvenly,
+  addDaysToDateString,
   getPlanDays,
   getStartDateForDayOnToday,
   getSuggestedDayNumber,
-  getTodayDateString
+  getTodayDateString,
+  getTodayPlanDayIndex
 } from '@/utils/readingPlanGenerator'
 
 const STORAGE_KEY = 'bible_station_plans_v1'
@@ -341,6 +344,144 @@ export function useReadingPlans() {
     scheduleSync()
   }
 
+  const isChapterCompleteInPlan = (planId, bookId, chapter) => {
+    const plan = plans.value.find(p => p.id === planId)
+    if (!plan) return false
+    return (plan.completedItems || []).includes(chapterKey(bookId, chapter))
+  }
+
+  const combineMissedDaysIntoToday = (planId, todayStr = getTodayDateString()) => {
+    const idx = plans.value.findIndex(p => p.id === planId)
+    if (idx < 0) return null
+    const plan = plans.value[idx]
+    const daysSinceStart = getTodayPlanDayIndex(plan, todayStr)
+    if (daysSinceStart === null || daysSinceStart <= 0) return null
+
+    const editableDays = getPlanDays(plan).map(d => [...d])
+    if (!editableDays.length) return null
+    const doneSet = new Set(plan.completedItems || [])
+
+    const pastEnd = Math.min(daysSinceStart, editableDays.length)
+    const missedKeys = []
+    for (let i = 0; i < pastEnd; i++) {
+      const unread = editableDays[i].filter(k => !doneSet.has(k))
+      if (unread.length > 0) {
+        missedKeys.push(...unread)
+        editableDays[i] = editableDays[i].filter(k => doneSet.has(k))
+      }
+    }
+    if (!missedKeys.length) return null
+
+    let nextStartDate = plan.startDate
+    let targetDayIndex
+    if (daysSinceStart < editableDays.length) {
+      const existing = editableDays[daysSinceStart]
+      const existingSet = new Set(existing)
+      const toPrepend = missedKeys.filter(k => !existingSet.has(k))
+      editableDays[daysSinceStart] = [...toPrepend, ...existing]
+      targetDayIndex = daysSinceStart
+    } else {
+      editableDays.push(missedKeys)
+      targetDayIndex = editableDays.length - 1
+      nextStartDate = getStartDateForDayOnToday(targetDayIndex + 1, todayStr)
+    }
+
+    const nextPlans = [...plans.value]
+    nextPlans[idx] = {
+      ...plan,
+      startDate: nextStartDate,
+      days: editableDays,
+      totalDays: editableDays.length,
+      updatedAt: new Date().toISOString()
+    }
+    plans.value = nextPlans
+    scheduleSync()
+    return targetDayIndex + 1
+  }
+
+  const shiftPlanDatesForCatchUp = (planId, daysToShift = null) => {
+    const idx = plans.value.findIndex(p => p.id === planId)
+    if (idx < 0) return null
+    const plan = plans.value[idx]
+    if (typeof daysToShift === 'number' && plan.startDate) {
+      const newStartDate = addDaysToDateString(plan.startDate, daysToShift)
+      if (newStartDate) {
+        const nextPlans = [...plans.value]
+        nextPlans[idx] = {
+          ...plan,
+          startDate: newStartDate,
+          updatedAt: new Date().toISOString()
+        }
+        plans.value = nextPlans
+        scheduleSync()
+        return getSuggestedDayNumber(nextPlans[idx])
+      }
+    }
+    return catchUpPlan(planId)
+  }
+
+  const redistributeUnreadChapters = (planId, todayStr = getTodayDateString()) => {
+    const idx = plans.value.findIndex(p => p.id === planId)
+    if (idx < 0) return null
+    const plan = plans.value[idx]
+    const daysSinceStart = getTodayPlanDayIndex(plan, todayStr)
+    if (daysSinceStart === null || daysSinceStart <= 0) return null
+
+    const editableDays = getPlanDays(plan).map(d => [...d])
+    if (!editableDays.length) return null
+    const doneSet = new Set(plan.completedItems || [])
+
+    const unreadItems = []
+    const seenKeys = new Set()
+
+    const pastEnd = Math.min(daysSinceStart, editableDays.length)
+    for (let i = 0; i < pastEnd; i++) {
+      for (const key of editableDays[i]) {
+        if (!doneSet.has(key) && !seenKeys.has(key)) {
+          seenKeys.add(key)
+          unreadItems.push(parseChapterKey(key))
+        }
+      }
+      editableDays[i] = editableDays[i].filter(k => doneSet.has(k))
+    }
+
+    let nextStartDate = plan.startDate
+    let targetDayIndex
+    if (daysSinceStart < editableDays.length) {
+      targetDayIndex = daysSinceStart
+      for (let i = daysSinceStart; i < editableDays.length; i++) {
+        for (const key of editableDays[i]) {
+          if (!doneSet.has(key) && !seenKeys.has(key)) {
+            seenKeys.add(key)
+            unreadItems.push(parseChapterKey(key))
+          }
+        }
+      }
+      const remainingCount = Math.max(1, editableDays.length - daysSinceStart)
+      const distributed = distributeEvenly(unreadItems, remainingCount)
+        .map(day => day.map(item => chapterKey(item.bookId, item.chapter)))
+      for (let offset = 0; offset < remainingCount; offset++) {
+        editableDays[daysSinceStart + offset] = distributed[offset] || []
+      }
+    } else {
+      editableDays.push(unreadItems.map(item => chapterKey(item.bookId, item.chapter)))
+      targetDayIndex = editableDays.length - 1
+      nextStartDate = getStartDateForDayOnToday(targetDayIndex + 1, todayStr)
+    }
+
+    const nextPlans = [...plans.value]
+    nextPlans[idx] = {
+      ...plan,
+      startDate: nextStartDate,
+      days: editableDays,
+      totalDays: editableDays.length,
+      updatedAt: new Date().toISOString()
+    }
+    plans.value = nextPlans
+    scheduleSync()
+    return targetDayIndex + 1
+  }
+
   /**
    * When a user finishes a chapter in the reader from a Reading Plan,
    * mark it complete in the active plan too.
@@ -371,6 +512,10 @@ export function useReadingPlans() {
     setActivePlan,
     deletePlan,
     catchUpPlan,
+    combineMissedDaysIntoToday,
+    shiftPlanDatesForCatchUp,
+    redistributeUnreadChapters,
+    isChapterCompleteInPlan,
     togglePlanChapter,
     markPlanChapterComplete,
     togglePlanDay,

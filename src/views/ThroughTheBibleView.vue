@@ -139,7 +139,8 @@
           :toggle-plan-chapter="togglePlanChapter"
           :toggle-plan-day="togglePlanDay"
           :mark-chapter-read="markChapterRead"
-          @open-chapter="({ book, chapter }) => openChapter(book, chapter)"
+          :selected-day-override="selectedPlanDay"
+          @open-chapter="({ book, chapter, planContext }) => openChapter(book, chapter, 1, planContext)"
         />
 
         <template v-else>
@@ -262,11 +263,23 @@
       :initial-verse="activeReader.verse || 1"
       :translation-id="selectedTranslation"
       v-model:reader-mode="readerMode"
-      :is-already-read="isChapterRead(activeReader.book.id, activeReader.chapter)"
+      :is-already-read="isActiveReaderChapterRead"
+      :is-in-plan="Boolean(activeReader.planContext)"
+      :is-finishing-plan-day="isFinishingActivePlanDay"
       :is-verse-bookmarked-fn="isVerseBookmarked"
       @close="activeReader = null"
       @toggle-bookmark="toggleBookmark"
       @complete-chapter="handleChapterComplete"
+    />
+
+    <!-- Missed Reading Plan Popup -->
+    <MissedReadingPlanModal
+      v-if="missedReadingInfo"
+      :info="missedReadingInfo"
+      @read-both-today="handleMissedReadBothToday"
+      @shift-dates="handleMissedShiftDates"
+      @redistribute="handleMissedRedistribute"
+      @dismiss="handleMissedDismiss"
     />
 
     <!-- Bookmarks Drawer -->
@@ -324,11 +337,18 @@ import { useRoute } from 'vue-router'
 import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
 import { useThroughTheBible } from '@/composables/useThroughTheBible'
 import { useReadingPlans } from '@/composables/useReadingPlans'
+import {
+  chapterKey,
+  getMissedReadingInfo,
+  getTodayDateString,
+  parseChapterKey
+} from '@/utils/readingPlanGenerator'
 import ThroughTheBibleOnboarding from '@/components/ThroughTheBibleOnboarding.vue'
 import ChapterReaderModal from '@/components/ChapterReaderModal.vue'
 import BookmarksDrawer from '@/components/BookmarksDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
 import ReadingPlansPanel from '@/components/ReadingPlansPanel.vue'
+import MissedReadingPlanModal from '@/components/MissedReadingPlanModal.vue'
 
 const {
   onboarded,
@@ -379,16 +399,24 @@ const {
   setActivePlan,
   deletePlan,
   catchUpPlan,
+  combineMissedDaysIntoToday,
+  shiftPlanDatesForCatchUp,
+  redistributeUnreadChapters,
+  isChapterCompleteInPlan,
   togglePlanChapter,
   togglePlanDay,
   syncReadFromReader
 } = useReadingPlans()
 
+const DISMISSED_MISSED_PROMPT_KEY = 'bible_station_dismissed_missed_prompt_v1'
+
 const activeSection = ref(route.query.tab === 'plans' ? 'plans' : 'books')
+const selectedPlanDay = ref(null)
+const missedReadingInfo = ref(null)
 const showOnboarding = ref(!onboarded.value)
 const showBookmarks = ref(false)
 const showSyncModal = ref(false)
-const activeReader = ref(null) // { book, chapter, verse? }
+const activeReader = ref(null) // { book, chapter, verse?, planContext? }
 const selectedBook = ref(null)
 const testamentFilter = ref('ALL')
 const bookSearch = ref('')
@@ -425,8 +453,34 @@ const selectBook = (book) => {
   selectedBook.value = selectedBook.value?.id === book.id ? null : book
 }
 
-const openChapter = (book, chapter, verse = 1) => {
-  activeReader.value = { book, chapter, verse }
+const isActiveReaderChapterRead = computed(() => {
+  if (!activeReader.value) return false
+  const ctx = activeReader.value.planContext
+  if (ctx) {
+    return isChapterCompleteInPlan(ctx.planId, activeReader.value.book.id, activeReader.value.chapter)
+  }
+  return isChapterRead(activeReader.value.book.id, activeReader.value.chapter)
+})
+
+const getRemainingPlanKeys = (ctx, currentBookId, currentChapter) => {
+  if (!ctx) return []
+  const plan = plans.value.find(p => p.id === ctx.planId)
+  if (!plan) return []
+  const doneSet = new Set(plan.completedItems || [])
+  const currentKey = chapterKey(currentBookId, currentChapter)
+  return (ctx.dayKeys || []).filter(k => k !== currentKey && !doneSet.has(k))
+}
+
+const isFinishingActivePlanDay = computed(() => {
+  if (!activeReader.value?.planContext) return false
+  const ctx = activeReader.value.planContext
+  const currentKey = chapterKey(activeReader.value.book.id, activeReader.value.chapter)
+  if (!(ctx.dayKeys || []).includes(currentKey)) return false
+  return getRemainingPlanKeys(ctx, activeReader.value.book.id, activeReader.value.chapter).length === 0
+})
+
+const openChapter = (book, chapter, verse = 1, planContext = null) => {
+  activeReader.value = { book, chapter, verse, planContext }
 }
 
 const handleOnboardingSave = (payload) => {
@@ -436,7 +490,47 @@ const handleOnboardingSave = (payload) => {
 
 const handleChapterComplete = ({ bookId, chapter }) => {
   markChapterRead(bookId, chapter)
-  syncReadFromReader(bookId, chapter)
+
+  const ctx = activeReader.value?.planContext
+  if (ctx) {
+    const plan = plans.value.find(p => p.id === ctx.planId)
+    if (plan && !(plan.completedItems || []).includes(chapterKey(bookId, chapter))) {
+      togglePlanChapter(ctx.planId, bookId, chapter, markChapterRead)
+    }
+
+    const updatedPlan = plans.value.find(p => p.id === ctx.planId)
+    const doneSet = new Set(updatedPlan?.completedItems || [])
+    const currentKey = chapterKey(bookId, chapter)
+    const dayKeys = ctx.dayKeys || []
+    const curIdx = dayKeys.indexOf(currentKey)
+
+    let nextKey = null
+    if (curIdx >= 0) {
+      for (let i = curIdx + 1; i < dayKeys.length; i++) {
+        if (!doneSet.has(dayKeys[i])) {
+          nextKey = dayKeys[i]
+          break
+        }
+      }
+    }
+    if (!nextKey) {
+      nextKey = dayKeys.find(k => k !== currentKey && !doneSet.has(k)) || null
+    }
+
+    if (nextKey) {
+      const parsed = parseChapterKey(nextKey)
+      const nextBook = ALL_BOOKS.find(b => b.id === parsed.bookId)
+      if (nextBook) {
+        activeReader.value = { book: nextBook, chapter: parsed.chapter, verse: 1, planContext: ctx }
+        return
+      }
+    }
+
+    selectedPlanDay.value = ctx.dayNumber
+    activeSection.value = 'plans'
+    activeReader.value = null
+    return
+  }
 
   // Advance to next chapter or next book automatically
   const idx = ALL_BOOKS.findIndex(b => b.id === bookId)
@@ -447,13 +541,58 @@ const handleChapterComplete = ({ bookId, chapter }) => {
   }
 
   if (chapter < book.chapters) {
-    activeReader.value = { book, chapter: chapter + 1, verse: 1 }
+    activeReader.value = { book, chapter: chapter + 1, verse: 1, planContext: null }
   } else if (idx < ALL_BOOKS.length - 1) {
     const nextBook = ALL_BOOKS[idx + 1]
-    activeReader.value = { book: nextBook, chapter: 1, verse: 1 }
+    activeReader.value = { book: nextBook, chapter: 1, verse: 1, planContext: null }
   } else {
     activeReader.value = null
   }
+}
+
+const checkForMissedReadingPlan = () => {
+  if (missedReadingInfo.value || !activePlan.value) return
+  const info = getMissedReadingInfo(activePlan.value)
+  if (!info) return
+  const todayKey = `${info.planId}:${getTodayDateString()}`
+  try {
+    if (localStorage.getItem(DISMISSED_MISSED_PROMPT_KEY) === todayKey) return
+  } catch {}
+  missedReadingInfo.value = info
+}
+
+const handleMissedReadBothToday = () => {
+  if (!missedReadingInfo.value) return
+  const targetDay = combineMissedDaysIntoToday(missedReadingInfo.value.planId)
+  if (typeof targetDay === 'number') selectedPlanDay.value = targetDay
+  activeSection.value = 'plans'
+  missedReadingInfo.value = null
+}
+
+const handleMissedShiftDates = () => {
+  if (!missedReadingInfo.value) return
+  const targetDay = shiftPlanDatesForCatchUp(missedReadingInfo.value.planId, missedReadingInfo.value.daysBehind)
+  if (typeof targetDay === 'number') selectedPlanDay.value = targetDay
+  activeSection.value = 'plans'
+  missedReadingInfo.value = null
+}
+
+const handleMissedRedistribute = () => {
+  if (!missedReadingInfo.value) return
+  const targetDay = redistributeUnreadChapters(missedReadingInfo.value.planId)
+  if (typeof targetDay === 'number') selectedPlanDay.value = targetDay
+  activeSection.value = 'plans'
+  missedReadingInfo.value = null
+}
+
+const handleMissedDismiss = () => {
+  if (missedReadingInfo.value) {
+    const todayKey = `${missedReadingInfo.value.planId}:${getTodayDateString()}`
+    try {
+      localStorage.setItem(DISMISSED_MISSED_PROMPT_KEY, todayKey)
+    } catch {}
+  }
+  missedReadingInfo.value = null
 }
 
 const handleOpenBookmark = (bm) => {
@@ -470,13 +609,15 @@ const handleSyncNow = async () => {
 const onVisibilityOrFocus = () => {
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
   pullPlansOnResume()
+  checkForMissedReadingPlan()
 }
 
 onMounted(async () => {
   await initSync()
   if (user.value) {
-    pullPlansFromSupabase()
+    await pullPlansFromSupabase()
   }
+  checkForMissedReadingPlan()
   if (typeof window !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibilityOrFocus)
     window.addEventListener('focus', onVisibilityOrFocus)

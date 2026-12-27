@@ -4,7 +4,9 @@
       <!-- Top Bar -->
       <header class="ttb-reader-header">
         <div class="ttb-reader-title-group">
-          <button type="button" class="ttb-back-btn" @click="$emit('close')">← All Books</button>
+          <button type="button" class="ttb-back-btn" @click="$emit('close')">
+            {{ isInPlan ? '← Plan' : '← All Books' }}
+          </button>
           <div>
             <h2 class="ttb-reader-title">{{ book.name }} {{ chapter }}</h2>
             <span class="ttb-reader-sub">{{ translationLabel }}</span>
@@ -152,7 +154,7 @@
                 class="ttb-complete-btn"
                 @click="handleCompleteChapter"
               >
-                Complete Chapter ✓
+                {{ isFinishingPlanDay ? 'Day complete' : 'Complete Chapter ✓' }}
               </button>
             </div>
           </div>
@@ -204,7 +206,11 @@
           <footer class="ttb-full-chapter-footer">
             <span class="ttb-muted-small">{{ verses.length }} verses • Click any verse number to bookmark</span>
             <button type="button" class="ttb-complete-btn" @click="handleCompleteChapter">
-              {{ isAlreadyRead ? 'Completed — Next Chapter →' : 'Mark Chapter Complete ✓' }}
+              {{
+                isFinishingPlanDay
+                  ? 'Complete day'
+                  : (isAlreadyRead ? 'Completed — Next Chapter →' : 'Mark Chapter Complete ✓')
+              }}
             </button>
           </footer>
         </div>
@@ -224,7 +230,9 @@ const props = defineProps({
   readerMode: { type: String, default: 'verse' },
   isAlreadyRead: { type: Boolean, default: false },
   isVerseBookmarkedFn: { type: Function, required: true },
-  initialVerse: { type: Number, default: 1 }
+  initialVerse: { type: Number, default: 1 },
+  isInPlan: { type: Boolean, default: false },
+  isFinishingPlanDay: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['close', 'complete-chapter', 'toggle-bookmark', 'update:readerMode'])

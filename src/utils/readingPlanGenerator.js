@@ -175,6 +175,9 @@ export function generatePremadePlanDays(presetId) {
 
 export function getPlanDays(plan) {
   if (!plan) return []
+  if (Array.isArray(plan.days) && plan.days.length > 0) {
+    return plan.days
+  }
   if (plan.type === 'premade' && plan.presetId) {
     return generatePremadePlanDays(plan.presetId)
   }
@@ -260,6 +263,77 @@ export function isPlanBehindToday(plan, todayStr = getTodayDateString()) {
   const suggestedDay = getSuggestedDayNumber(plan)
   const scheduledDateStr = addDaysToDateString(plan.startDate, suggestedDay - 1)
   return Boolean(scheduledDateStr && scheduledDateStr < todayStr)
+}
+
+export function daysBetweenDateStrings(startStr, endStr) {
+  if (!startStr || !endStr) return null
+  const [sy, sm, sd] = startStr.split('-').map(Number)
+  const [ey, em, ed] = endStr.split('-').map(Number)
+  if (!sy || !sm || !sd || !ey || !em || !ed) return null
+  const startUtc = Date.UTC(sy, sm - 1, sd)
+  const endUtc = Date.UTC(ey, em - 1, ed)
+  return Math.round((endUtc - startUtc) / 86400000)
+}
+
+export function getTodayPlanDayIndex(plan, todayStr = getTodayDateString()) {
+  if (!plan || !plan.startDate) return null
+  return daysBetweenDateStrings(plan.startDate, todayStr)
+}
+
+export function getMissedReadingInfo(plan, todayStr = getTodayDateString()) {
+  const daysSinceStart = getTodayPlanDayIndex(plan, todayStr)
+  if (daysSinceStart === null || daysSinceStart <= 0) return null
+  const days = getPlanDays(plan)
+  if (!days.length) return null
+  const doneSet = new Set(plan.completedItems || [])
+
+  const pastEnd = Math.min(daysSinceStart, days.length)
+  const missedPastKeys = []
+  let firstUnreadDayIdx = null
+  for (let i = 0; i < pastEnd; i++) {
+    const unreadInDay = (days[i] || []).filter(k => !doneSet.has(k))
+    if (unreadInDay.length > 0) {
+      if (firstUnreadDayIdx === null) firstUnreadDayIdx = i
+      missedPastKeys.push(...unreadInDay)
+    }
+  }
+  if (!missedPastKeys.length || firstUnreadDayIdx === null) return null
+
+  const yesterdayIdx = daysSinceStart - 1
+  let missedYesterdayCompletely = true
+  if (yesterdayIdx >= 0 && yesterdayIdx < days.length) {
+    const yKeys = days[yesterdayIdx] || []
+    const yDone = yKeys.filter(k => doneSet.has(k)).length
+    missedYesterdayCompletely = yKeys.length === 0 ? true : yDone === 0
+  }
+
+  let todayUnreadCount = 0
+  if (daysSinceStart < days.length) {
+    todayUnreadCount = (days[daysSinceStart] || []).filter(k => !doneSet.has(k)).length
+  }
+
+  let allUnreadCount = missedPastKeys.length
+  if (daysSinceStart < days.length) {
+    for (let i = daysSinceStart; i < days.length; i++) {
+      allUnreadCount += (days[i] || []).filter(k => !doneSet.has(k)).length
+    }
+  }
+
+  const remainingDaysCount = Math.max(1, days.length - daysSinceStart)
+  const redistributedAverageText = formatAverageChaptersText(allUnreadCount, remainingDaysCount)
+  const daysBehind = Math.max(1, daysSinceStart - firstUnreadDayIdx)
+
+  return {
+    planId: plan.id,
+    planTitle: plan.title,
+    missedYesterdayCompletely,
+    daysBehind,
+    missedPastKeys,
+    combinedTodayChapterCount: missedPastKeys.length + todayUnreadCount,
+    remainingDaysCount,
+    allUnreadChapterCount: allUnreadCount,
+    redistributedAverageText
+  }
 }
 
 export function getPlanDayDate(startDateStr, dayNumber) {

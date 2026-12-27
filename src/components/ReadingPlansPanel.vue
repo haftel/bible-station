@@ -40,14 +40,6 @@
 
       <div class="rp-active-actions">
         <button
-          v-if="showCatchUp"
-          type="button"
-          class="rp-catchup-btn"
-          @click="handleCatchUp(activePlan.id)"
-        >
-          Catch Up to Day {{ firstUnreadDay }}
-        </button>
-        <button
           type="button"
           class="rp-active-delete-btn"
           @click="promptDeletePlan(activePlan)"
@@ -306,7 +298,6 @@ import {
   getPlanDayDate,
   getPlanDays,
   getSuggestedDayNumber,
-  isPlanBehindToday,
   parseChapterKey
 } from '@/utils/readingPlanGenerator'
 import CreateReadingPlanModal from '@/components/CreateReadingPlanModal.vue'
@@ -324,7 +315,8 @@ const props = defineProps({
   catchUpPlan: { type: Function, required: true },
   togglePlanChapter: { type: Function, required: true },
   togglePlanDay: { type: Function, required: true },
-  markChapterRead: { type: Function, required: true }
+  markChapterRead: { type: Function, required: true },
+  selectedDayOverride: { type: Number, default: null }
 })
 
 const emit = defineEmits(['open-chapter'])
@@ -351,8 +343,16 @@ const filteredPremadePlans = computed(() =>
 const activeDays = computed(() => getPlanDays(props.activePlan))
 const activeStats = computed(() => props.getPlanStats(props.activePlan))
 const activeCompletedSet = computed(() => new Set(props.activePlan?.completedItems || []))
-const firstUnreadDay = computed(() => (props.activePlan ? getSuggestedDayNumber(props.activePlan) : 1))
-const showCatchUp = computed(() => isPlanBehindToday(props.activePlan))
+
+watch(
+  () => props.selectedDayOverride,
+  (val) => {
+    if (typeof val === 'number' && val >= 1) {
+      selectedDayNumber.value = val
+      jumpDayInput.value = val
+    }
+  }
+)
 
 watch(
   () => props.activePlan?.id,
@@ -435,7 +435,19 @@ const styleBadge = (style) => {
 
 const openChapterFromPlan = (bookId, chapter) => {
   const book = BOOK_BY_ID[bookId]
-  if (book) emit('open-chapter', { book, chapter })
+  if (book) {
+    emit('open-chapter', {
+      book,
+      chapter,
+      planContext: props.activePlan
+        ? {
+            planId: props.activePlan.id,
+            dayNumber: selectedDayNumber.value,
+            dayKeys: [...selectedDayKeys.value]
+          }
+        : null
+    })
+  }
 }
 
 const handleToggleChapter = (planId, bookId, chapter) => {
