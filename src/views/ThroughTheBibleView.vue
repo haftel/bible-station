@@ -40,9 +40,9 @@
         </div>
 
         <div class="ttb-hero-content">
-          <h1 class="ttb-title">Read Through the Bible</h1>
+          <h1 class="ttb-title">Through the Bible</h1>
           <p class="ttb-subtitle">
-            Read Scripture chapter by chapter with clear summaries, historical context, and your choice of verse-by-verse or full-chapter reading.
+            Read by verse or chapter, follow a plan, and track your progress.
           </p>
         </div>
 
@@ -308,7 +308,7 @@
     <!-- Bible Completion Celebration Pop-up -->
     <div v-if="showCompletionModal" class="ttb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="completion-title">
       <div class="ttb-celebration-modal">
-        <div class="ttb-celebration-icon" aria-hidden="true">🎉</div>
+        <Trophy class="ttb-celebration-icon" :size="48" aria-hidden="true" />
         <h2 id="completion-title" class="ttb-celebration-title">
           Congratulations! You have completed your read-through of the Bible!
         </h2>
@@ -332,6 +332,7 @@
 </template>
 
 <script setup>
+import { Trophy } from '@lucide/vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
@@ -652,14 +653,13 @@ watch(onboarded, (isNowOnboarded) => {
 <style scoped>
 .ttb-page {
   min-height: 100%;
-  background: var(--bg-color, #fafafa);
   padding-bottom: 4rem;
 }
 
 .ttb-section-switch {
   display: inline-flex;
   gap: 0.35rem;
-  background: var(--disclaimer-bg, #f0ece4);
+  background: var(--disclaimer-bg);
   padding: 0.3rem;
   border-radius: 999px;
   margin-bottom: 1.5rem;
@@ -674,7 +674,7 @@ watch(onboarded, (isNowOnboarded) => {
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-light, #6b6560);
+  color: var(--text-light);
   font-weight: 600;
   font-size: 0.92rem;
   cursor: pointer;
@@ -682,8 +682,8 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-section-tab.active {
-  background: #fff;
-  color: var(--accent-color, #3d6b6e);
+  background: var(--card-bg);
+  color: var(--accent-color);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -694,7 +694,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-hero {
-  background: linear-gradient(180deg, #eff6ff 0%, var(--bg-color, #fafafa) 100%);
+  background: transparent;
   padding: 1.5rem 0 2rem;
   border-bottom: 1px solid var(--border-color);
 }
@@ -712,7 +712,7 @@ watch(onboarded, (isNowOnboarded) => {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
   padding: 0.45rem 1rem;
@@ -772,7 +772,7 @@ watch(onboarded, (isNowOnboarded) => {
   -webkit-appearance: none;
   width: 100%;
   min-width: 0;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   color: var(--text-main);
   cursor: pointer;
 }
@@ -799,7 +799,7 @@ watch(onboarded, (isNowOnboarded) => {
   padding: 0.45rem 0.9rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--text-main);
@@ -812,7 +812,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-badge-count {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   font-size: 0.74rem;
   font-weight: 700;
@@ -826,7 +826,7 @@ watch(onboarded, (isNowOnboarded) => {
   border-radius: 50%;
 }
 
-.dot-synced { background: var(--secondary-color); }
+.dot-synced { background: #107565; }
 .dot-syncing { background: #f59e0b; }
 .dot-error { background: #dc2626; }
 .dot-idle, .dot-local { background: #94a3b8; }
@@ -839,8 +839,8 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-title {
   font-family: var(--heading-font);
-  font-size: 2.5rem;
-  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.25rem);
+  font-weight: 800;
   margin: 0 0 0.5rem;
   color: var(--text-main);
   letter-spacing: -0.02em;
@@ -855,7 +855,7 @@ watch(onboarded, (isNowOnboarded) => {
 
 /* Progress Card */
 .ttb-progress-card {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 1.5rem 1.75rem;
@@ -901,7 +901,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-continue-btn {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border: none;
   padding: 0.7rem 1.35rem;
@@ -923,13 +923,13 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-main-bar-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-radius: var(--radius-full);
   transition: width 0.4s ease;
 }
 
 .ttb-main-bar-fill.is-complete {
-  background: var(--secondary-color);
+  background: #107565;
 }
 
 .ttb-split-bars {
@@ -957,13 +957,13 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-mini-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-radius: var(--radius-full);
   transition: width 0.35s ease;
 }
 
 .ttb-mini-fill.is-complete {
-  background: var(--secondary-color);
+  background: #107565;
 }
 
 /* Book Explorer */
@@ -990,7 +990,7 @@ watch(onboarded, (isNowOnboarded) => {
   padding: 0.5rem 0.95rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--text-light);
@@ -998,7 +998,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-filter-tab.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
   font-weight: 600;
@@ -1008,7 +1008,7 @@ watch(onboarded, (isNowOnboarded) => {
   padding: 0.55rem 0.95rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   min-width: 240px;
   font-size: 0.9rem;
 }
@@ -1028,7 +1028,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-book-card {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -1101,13 +1101,13 @@ watch(onboarded, (isNowOnboarded) => {
 
 .ttb-book-bar-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-radius: var(--radius-full);
   transition: width 0.25s ease;
 }
 
 .ttb-book-card.is-complete .ttb-book-bar-fill {
-  background: var(--secondary-color);
+  background: #107565;
 }
 
 /* Expanded Chapters Panel */
@@ -1152,7 +1152,7 @@ watch(onboarded, (isNowOnboarded) => {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #fff;
+  background: var(--card-bg);
 }
 
 .ttb-ch-btn {
@@ -1182,7 +1182,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-ch-check.checked {
-  background: var(--secondary-color);
+  background: #107565;
   color: #fff;
 }
 
@@ -1200,7 +1200,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-celebration-modal {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-radius: var(--radius-xl);
   padding: 2.25rem 2rem;
   max-width: 480px;
@@ -1211,7 +1211,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-celebration-icon {
-  font-size: 3rem;
+  color: var(--secondary-color);
   margin-bottom: 0.75rem;
 }
 
@@ -1243,7 +1243,7 @@ watch(onboarded, (isNowOnboarded) => {
 }
 
 .ttb-read-again-btn {
-  background: var(--secondary-color);
+  background: #107565;
   color: #fff;
   border: none;
   padding: 0.75rem 1.65rem;

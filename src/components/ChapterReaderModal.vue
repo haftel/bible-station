@@ -376,7 +376,7 @@ onUnmounted(() => {
 }
 
 .ttb-reader-shell {
-  background: var(--bg-color, #fafafa);
+  background: var(--bg-color);
   border-radius: var(--radius-xl, 20px);
   box-shadow: var(--shadow-xl);
   width: 100%;
@@ -397,7 +397,7 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 1.1rem 1.5rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -457,7 +457,7 @@ onUnmounted(() => {
 }
 
 .ttb-mode-btn.active {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   color: var(--accent-color);
   font-weight: 600;
   box-shadow: var(--shadow-xs);
@@ -501,7 +501,7 @@ onUnmounted(() => {
 }
 
 .ttb-guide-card {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.35rem 1.5rem;
@@ -554,7 +554,7 @@ onUnmounted(() => {
 }
 
 .ttb-start-btn {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border: none;
   padding: 0.8rem 1.65rem;
@@ -611,7 +611,7 @@ onUnmounted(() => {
 }
 
 .ttb-verse-card {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 1.75rem 2.25rem;
@@ -656,8 +656,8 @@ onUnmounted(() => {
 }
 
 .ttb-bookmark-btn.bookmarked {
-  color: #b45309;
-  background: #fef3c7;
+  color: var(--warning-color);
+  background: var(--warning-bg);
   border-color: #f59e0b;
 }
 
@@ -708,7 +708,7 @@ onUnmounted(() => {
 }
 
 .ttb-arrow-next {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
 }
@@ -722,7 +722,7 @@ onUnmounted(() => {
   padding: 0.65rem 1.35rem;
   border-radius: var(--radius-md);
   border: none;
-  background: var(--secondary-color);
+  background: #107565;
   color: #fff;
   font-weight: 600;
   font-size: 0.95rem;
@@ -756,7 +756,7 @@ onUnmounted(() => {
 
 .ttb-progress-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-radius: var(--radius-full);
   transition: width 0.25s ease;
 }
@@ -790,7 +790,7 @@ onUnmounted(() => {
 }
 
 .ttb-full-verse-row.is-bookmarked {
-  background: rgba(254, 243, 199, 0.45);
+  background: var(--warning-bg);
 }
 
 .ttb-full-verse-num {
@@ -829,7 +829,7 @@ onUnmounted(() => {
 }
 
 .ttb-mini-bookmark.bookmarked {
-  color: #d97706;
+  color: var(--warning-color);
 }
 
 .ttb-full-chapter-footer {

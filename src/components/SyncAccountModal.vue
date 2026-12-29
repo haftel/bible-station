@@ -135,7 +135,7 @@ const handleSubmit = async () => {
 }
 
 .ttb-sync-modal {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-radius: var(--radius-xl);
   width: 100%;
   max-width: 440px;
@@ -192,7 +192,7 @@ const handleSubmit = async () => {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--secondary-color);
+  background: #107565;
 }
 
 .ttb-user-email {
@@ -230,7 +230,7 @@ const handleSubmit = async () => {
 }
 
 .ttb-auth-tab.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
 }
@@ -275,7 +275,7 @@ const handleSubmit = async () => {
 }
 
 .ttb-btn-primary {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border: none;
   padding: 0.7rem 1.2rem;
@@ -295,9 +295,9 @@ const handleSubmit = async () => {
 }
 
 .ttb-btn-danger {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
+  background: var(--error-bg);
+  color: var(--error-color);
+  border: 1px solid var(--error-bg);
   padding: 0.6rem 1rem;
   border-radius: var(--radius-md);
   font-weight: 600;

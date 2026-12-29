@@ -35,38 +35,43 @@ graph TD
 ### Key Technical Specs
 - **Framework**: Vue 3 (Composition API / Single File Components `<script setup>`)
 - **Build Tool**: Vite
-- **Routing**: Vue Router 4 using HTML5 Web History (`createWebHistory(import.meta.env.BASE_URL)`). Clean direct URLs without hashtags (`/devotionals`, `/memory`, `/memory/mobile`, `/verses-for-feelings`), with `/phonememory` and `/phone-memory` redirecting to `/memory/mobile`, and `/memory` automatically redirecting mobile devices (by user agent or viewport ≤ 767px) to `/memory/mobile`.
+- **Routing**: Vue Router 4 using HTML5 Web History (`createWebHistory(import.meta.env.BASE_URL)`). Clean direct URLs without hashtags (`/devotionals`, `/memory`, `/memory/mobile`, `/verses-for-feelings`, `/throughthebible`). `HomeView` is eagerly loaded and secondary views are lazy-loaded via dynamic `import()` for smaller initial bundles. `/phonememory` and `/phone-memory` redirect to `/memory/mobile`, and `/memory` automatically redirects mobile devices (by user agent or viewport ≤ 767px) to `/memory/mobile`.
 - **GitHub Pages Fallback**: Single-Page Application redirect via `public/404.html` and `index.html` to support direct deep linking and page reloads on static GitHub Pages hosting.
-- **Styling**: Vanilla CSS utilizing CSS Custom Properties (Design Tokens), zero heavy CSS frameworks. Google Fonts `DM Sans` and `Source Serif 4` for typography.
+- **Styling**: Vanilla CSS utilizing CSS Custom Properties (Design Tokens) and native CSS `light-dark()` with Light / System / Dark theme support, zero heavy CSS frameworks. Self-hosted variable fonts (`@fontsource-variable/nunito` and `@fontsource-variable/source-serif-4`) and `@lucide/vue` icons.
 
 ---
 
 ## 2. Design System & Style Tokens
 
-### 2.1 Color Palette ("Quiet Modern")
-- `--bg-color: #fafafa` (Primary page background — crisp off-white)
-- `--bg-subtle: #f5f5f5` (Subtle background for alternating sections)
-- `--text-main: #1a1a1a` (Primary body text — deep neutral black)
-- `--text-light: #71717a` (Secondary text, subtitles, meta — zinc-500)
-- `--accent-color: #2563eb` (Primary Accent: blue-600 for buttons, links, active states)
-- `--secondary-color: #16a34a` (Positive/Uplifting Accent: green-600)
-- `--disclaimer-bg: #f0f0f0` (Callout container background — neutral light gray)
-- `--card-bg: #ffffff` (Card background)
-- `--border-color: #e5e5e5` (Standard border — neutral-200)
-- `--success-color: #166534` / `--success-bg: #dcfce7` (Correct input feedback)
-- `--error-color: #991b1b` / `--error-bg: #fee2e2` (Error input feedback)
+### 2.1 Color Palette (Light & Dark Adaptive)
+- Uses CSS `color-scheme: light dark` with `:root[data-theme="light"]` / `:root[data-theme="dark"]` overrides persisted in `localStorage` under `bible_station_appearance_mode` (applied before first paint in `index.html`).
+- `--bg-color: light-dark(#f3f5fa, #10131d)` (Primary page background)
+- `--bg-subtle: light-dark(#e7ecf6, #252c40)` (Subtle background & gradient start)
+- `--text-main: light-dark(#19233c, #f3f5ff)` (Primary body text)
+- `--text-light: light-dark(#56637b, #b2bdd5)` (Secondary text, subtitles, meta)
+- `--accent-color: light-dark(#4055b5, #98acff)` (Primary Accent: indigo/periwinkle)
+- `--secondary-color: light-dark(#107565, #62cfb8)` (Secondary Accent: teal/sage)
+- `--primary-color: var(--accent-color)`
+- `--action-fill: linear-gradient(100deg, #3d57bd, #5240a8)` (Primary button/CTA gradient fill)
+- `--disclaimer-bg: var(--bg-subtle)` (Callout container background)
+- `--card-bg: light-dark(#fff, #1b2030)` (Card surface)
+- `--elevated: light-dark(#fff, #282f44)` (Elevated controls/inputs)
+- `--border-color: light-dark(#dce2ef, #343d56)` (Standard border)
+- `--success-color: light-dark(#166534, #86efac)` / `--success-bg: light-dark(#dcfce7, #143322)`
+- `--error-color: light-dark(#991b1b, #fca5a5)` / `--error-bg: light-dark(#fee2e2, #3b181a)`
+- `--warning-color: light-dark(#92400e, #fcd34d)` / `--warning-bg: light-dark(#fef3c7, #362a14)`
 
 ### 2.2 Elevation & Shape Tokens
-- `--shadow-xs` through `--shadow-xl`: Subtle multi-stop box-shadows with neutral `rgba(0, 0, 0, ...)` for modern minimalist depth
-- `--shadow-glow: 0 4px 16px -2px rgba(37, 99, 235, 0.15)`: Soft blue glow for primary button hover
-- `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`, `--radius-xl: 20px`, `--radius-full: 9999px` (pill)
+- `--shadow-xs` through `--shadow-xl`: Subtle multi-stop box-shadows with neutral `rgba(0, 0, 0, ...)`
+- `--shadow-glow: 0 4px 16px -2px rgba(37, 99, 235, 0.15)`: Soft glow for primary button hover
+- `--radius-sm: 10px`, `--radius-md: 14px`, `--radius-lg: 20px`, `--radius-xl: 24px`, `--radius-full: 9999px` (pill)
 - `--transition-fast: 0.15s`, `--transition-base: 0.2s`, `--transition-smooth: 0.3s` (all using `cubic-bezier(0.4, 0, 0.2, 1)`)
 
 ### 2.3 Typography
-- **Heading & Display Font**: `'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif` — aliased as `var(--heading-font)` (loaded via Google Fonts in `index.html`, weights 400/500/600/700)
-- **UI & Navigation Font**: `'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif` — aliased as `var(--body-font)`
-- **Scripture & Devotional Text Font**: `'Source Serif 4', Georgia, 'Times New Roman', serif` — aliased as `var(--scripture-font)` (loaded via Google Fonts in `index.html`, weights 400/500/600/700, includes italic)
-- **Minimalist Aesthetics**: Clean title presentations without decorative underlines; borderless hero headers with deep blue gradient (`linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)`).
+- **Heading & Display Font**: `ui-rounded, 'Nunito Variable', system-ui, sans-serif` — aliased as `var(--heading-font)` (self-hosted via `@fontsource-variable/nunito`)
+- **UI & Navigation Font**: `system-ui, sans-serif` — aliased as `var(--body-font)`
+- **Scripture & Devotional Text Font**: `'Source Serif 4 Variable', Georgia, serif` — aliased as `var(--scripture-font)` (self-hosted via `@fontsource-variable/source-serif-4`)
+- **Icons**: `@lucide/vue` icon components throughout navigation, home, memory, and feelings views.
 
 ### 2.4 Animations
 - **Fade In**: `@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }` (0.35s, cubic-bezier)
@@ -78,22 +83,22 @@ graph TD
 ## 3. Global Navigation & Layout
 
 ### 3.1 Navigation Bar (`src/components/Navbar.vue`)
-- Positioned persistently at the top of standard site views (hidden automatically on `/memory/mobile` to provide a dedicated standalone mobile web app experience).
-- **Glass-morphism**: Semi-transparent clean background (`rgba(250, 250, 250, 0.85)`) with `backdrop-filter: blur(12px)` for frosted-glass effect.
-- **Brand Logo**: Inline SVG open-bible icon (black outline, `--accent-color` stroke) next to the brand title.
-- **Brand Title**: "Bible Station" in `DM Sans` bold, linking to `/`.
-- **Favicon**: `public/favicon.svg` — same open-bible SVG with a `#fcfcfc` rounded-rect background for dark-mode browser tab visibility.
-- **Navigation Links**:
+- Positioned at the top of standard site views (hidden automatically on `/memory/mobile` to provide a dedicated standalone mobile web app experience).
+- **Surface**: Uses `--card-bg` with `--border-color` bottom border.
+- **Brand Logo**: `BookOpen` Lucide icon inside an `--action-fill` rounded square next to "Bible Station" in `--heading-font`, linking to `/`.
+- **Favicons**: `public/Light.png` (default/light) and `public/Dark.png` (`prefers-color-scheme: dark`).
+- **Navigation Links** (with Lucide icons):
   1. `Home` (`/`)
-  2. `Scripture Memory Tool` (`/memory`)
-  3. `Bible Verses for Feelings` (`/verses-for-feelings`)
-  4. `Read Through the Bible` (`/throughthebible`)
+  2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
+  3. `Reading` (`/throughthebible`)
+  4. `Feelings` (`/verses-for-feelings`)
+- **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
-- **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`--radius-full`), `--accent-color` text, and `--disclaimer-bg` background.
-- **Mobile Responsiveness**: Clean mobile drawer/toggle for viewports under `768px` with glass-morphism backdrop.
+- **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
+- **Mobile Responsiveness**: Below `760px`, navigation links wrap onto a dedicated horizontal row beneath the brand and appearance toggle; below `540px`, links stack icon above compact label.
 
 ### 3.2 Footer (`src/components/AppFooter.vue`)
-- Positioned at the bottom of the page content on standard site views (hidden on `/memory/mobile`).
+- Positioned at the bottom of the page content on standard site views (hidden on `/memory/mobile`) with streamlined padding and no top border.
 - Displays copyright notice: `© 2026 Bible Station. All Rights Reserved.`
 
 ---
@@ -101,17 +106,13 @@ graph TD
 ## 4. Views & Route Specifications
 
 ### 4.1 Home View (`/` -> `src/views/HomeView.vue`)
-- **Hero Header**:
-  - Title: "Bible Station"
-  - Subtitle: "Your daily stop for scripture, strength, and spiritual growth."
-- **Welcome Section**:
-  - Welcome greeting and site mission text.
-- **Mission Feature Grid** (3-column responsive layout on desktop, stacked on mobile):
-  - Card 1: **Memorize the Word** (description with button/link to `/memory`).
-  - Card 2: **Read Through the Bible** (description with button/link to `/throughthebible`).
-  - Card 3: **Find Encouragement** (description with button/link to `/verses-for-feelings`).
-- **Hero Verse Banner**:
-  - Featured verse: *"Your word is a lamp for my feet, a light on my path."* — Psalm 119:105 NIV.
+- **Featured Scripture Card**:
+  - Full-width hero card with deterministic procedural SVG landscape backdrop (`src/components/VerseLandscape.vue`).
+  - Cycles through 5 featured NIV verses with Previous/Next buttons, live-region updates (`aria-live="polite"`), and a Copy button with clipboard confirmation feedback.
+- **Tools Grid** (3-column responsive layout on desktop, stacked horizontal rows on mobile):
+  - Card 1: **Scripture Memory** (`Brain` icon, `/memory`).
+  - Card 2: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
+  - Card 3: **Verses for Feelings** (`Heart` icon, `/verses-for-feelings`).
 
 ### 4.2 Devotionals View (`/devotionals` -> `src/views/DevotionalsView.vue`)
 - **Navigation Visibility**: Unlisted from `Navbar.vue` and `HomeView.vue`, while remaining live and accessible directly at `/devotionals`.

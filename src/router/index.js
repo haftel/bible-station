@@ -1,10 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
-import DevotionalsView from '@/views/DevotionalsView.vue'
-import MemoryView from '@/views/MemoryView.vue'
-import PhoneMemoryView from '@/views/PhoneMemoryView.vue'
-import VersesForFeelingsView from '@/views/VersesForFeelingsView.vue'
-import ThroughTheBibleView from '@/views/ThroughTheBibleView.vue'
 
 const isMobileDevice = () => {
   if (typeof window === 'undefined') return false
@@ -22,13 +17,13 @@ const routes = [
   {
     path: '/devotionals',
     name: 'Devotionals',
-    component: DevotionalsView,
+    component: () => import('@/views/DevotionalsView.vue'),
     meta: { title: 'Devotionals - Bible Station' }
   },
   {
     path: '/memory',
     name: 'Memory',
-    component: MemoryView,
+    component: () => import('@/views/MemoryView.vue'),
     meta: { title: 'Scripture Memorizer - Bible Station' },
     beforeEnter: (to) => {
       if (isMobileDevice()) {
@@ -39,7 +34,7 @@ const routes = [
   {
     path: '/memory/mobile',
     name: 'MobileMemory',
-    component: PhoneMemoryView,
+    component: () => import('@/views/PhoneMemoryView.vue'),
     meta: {
       title: 'Scripture Memorizer - Mobile',
       isPhoneApp: true
@@ -56,13 +51,13 @@ const routes = [
   {
     path: '/verses-for-feelings',
     name: 'VersesForFeelings',
-    component: VersesForFeelingsView,
+    component: () => import('@/views/VersesForFeelingsView.vue'),
     meta: { title: 'Scripture for Every Season - Bible Station' }
   },
   {
     path: '/throughthebible',
     name: 'ThroughTheBible',
-    component: ThroughTheBibleView,
+    component: () => import('@/views/ThroughTheBibleView.vue'),
     meta: { title: 'Read Through the Bible - Bible Station' }
   },
   {

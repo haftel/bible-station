@@ -369,7 +369,7 @@ const handleCreate = () => {
 }
 
 .rp-modal {
-  background: #ffffff;
+  background: var(--card-bg);
   border: 1px solid rgba(44, 44, 44, 0.12);
   border-radius: 16px;
   width: 100%;
@@ -432,7 +432,7 @@ const handleCreate = () => {
 }
 
 .rp-mode-tab.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border-color: var(--accent-color);
 }
@@ -479,7 +479,7 @@ const handleCreate = () => {
   padding: 0.55rem 0.75rem;
   border-radius: 8px;
   border: 1px solid rgba(44, 44, 44, 0.14);
-  background: #fff;
+  background: var(--card-bg);
   color: var(--text-main);
   font-size: 0.86rem;
   font-weight: 500;
@@ -519,13 +519,13 @@ const handleCreate = () => {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
   border: 1px solid rgba(44, 44, 44, 0.14);
-  background: #fff;
+  background: var(--card-bg);
   font-size: 0.8rem;
   cursor: pointer;
 }
 
 .rp-preset-chip.active {
-  background: var(--secondary-color);
+  background: #107565;
   color: #fff;
   border-color: var(--secondary-color);
 }
@@ -572,7 +572,7 @@ const handleCreate = () => {
   font-family: inherit;
   font-size: 0.9rem;
   color: var(--text-main);
-  background: #fff;
+  background: var(--card-bg);
   box-sizing: border-box;
 }
 
@@ -615,7 +615,7 @@ const handleCreate = () => {
   padding: 0.4rem 0.6rem;
   border-radius: 8px;
   border: 1px solid rgba(44, 44, 44, 0.12);
-  background: #fff;
+  background: var(--card-bg);
   color: var(--text-main);
   font-size: 0.78rem;
   cursor: pointer;
@@ -628,7 +628,7 @@ const handleCreate = () => {
 }
 
 .rp-book-chip.selected {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
 }
@@ -650,7 +650,7 @@ const handleCreate = () => {
   padding: 0.6rem 1.1rem;
   border-radius: 999px;
   border: 1px solid rgba(44, 44, 44, 0.18);
-  background: #fff;
+  background: var(--card-bg);
   color: var(--text-main);
   font-weight: 600;
   cursor: pointer;
@@ -660,7 +660,7 @@ const handleCreate = () => {
   padding: 0.6rem 1.3rem;
   border-radius: 999px;
   border: none;
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   font-weight: 600;
   cursor: pointer;

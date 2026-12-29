@@ -241,7 +241,7 @@
 
           <!-- Completion -->
           <div v-if="wordChoiceCompleted" class="victory-banner fade-in">
-            <span class="victory-icon">🎉</span>
+            <Trophy class="victory-icon" aria-hidden="true" />
             <p class="victory-text">Perfect! You chose every word correctly.</p>
           </div>
 
@@ -347,7 +347,7 @@
           </div>
 
           <div v-if="typeFirstCompleted" class="victory-banner fade-in">
-            <span class="victory-icon">🎉</span>
+            <Trophy class="victory-icon" aria-hidden="true" />
             <p class="victory-text">Perfect! You completed the verse!</p>
           </div>
         </section>
@@ -517,6 +517,7 @@
 </template>
 
 <script setup>
+import { Trophy } from '@lucide/vue'
 import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useScriptureMemory, TRANSLATIONS } from '@/composables/useScriptureMemory'
@@ -812,8 +813,8 @@ watch(typeFirstCompleted, (val) => {
 /* Mobile App Root Container */
 .phone-memory-app {
   min-height: 100dvh;
-  background-color: var(--bg-color, #fafafa);
-  color: var(--text-main, #1a1a1a);
+  background-color: var(--bg-color);
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom, 16px);
@@ -823,12 +824,12 @@ watch(typeFirstCompleted, (val) => {
 /* App Bar & Sticky Header */
 .app-bar {
   position: sticky;
-  top: 64px;
+  top: 0;
   z-index: 40;
-  background-color: rgba(250, 250, 250, 0.95);
+  background-color: var(--elevated);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-color, #e5e5e5);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .app-bar-content {
@@ -850,7 +851,7 @@ watch(typeFirstCompleted, (val) => {
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   text-transform: uppercase;
   margin-bottom: 0.1rem;
 }
@@ -859,7 +860,7 @@ watch(typeFirstCompleted, (val) => {
   font-family: var(--heading-font);
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -869,7 +870,7 @@ watch(typeFirstCompleted, (val) => {
   align-items: center;
   gap: 0.35rem;
   font-size: 0.85rem;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -878,8 +879,8 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .translation-pill {
-  background-color: var(--disclaimer-bg, #f0f0f0);
-  color: var(--accent-color, #2563eb);
+  background-color: var(--disclaimer-bg);
+  color: var(--accent-color);
   font-size: 0.68rem;
   font-weight: 700;
   padding: 0.1rem 0.35rem;
@@ -892,10 +893,10 @@ watch(typeFirstCompleted, (val) => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.85rem;
-  background-color: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e5e5e5);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-full, 9999px);
-  color: var(--accent-color, #2563eb);
+  color: var(--accent-color);
   font-size: 0.82rem;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -906,7 +907,7 @@ watch(typeFirstCompleted, (val) => {
 
 .change-verse-btn:active {
   transform: scale(0.96);
-  background-color: var(--disclaimer-bg, #f0f0f0);
+  background-color: var(--disclaimer-bg);
 }
 
 /* Thumb Mode Switcher (Horizontal Scrollable Strip) */
@@ -932,7 +933,7 @@ watch(typeFirstCompleted, (val) => {
   border-radius: var(--radius-full, 9999px);
   border: none;
   background: transparent;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -942,7 +943,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .mode-nav-btn.is-active {
-  background-color: var(--accent-color, #2563eb);
+  background: var(--action-fill);
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
@@ -969,7 +970,7 @@ watch(typeFirstCompleted, (val) => {
   width: 36px;
   height: 36px;
   border: 3px solid rgba(37, 99, 235, 0.2);
-  border-top-color: var(--accent-color, #2563eb);
+  border-top-color: var(--accent-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -980,28 +981,28 @@ watch(typeFirstCompleted, (val) => {
 
 .loading-text {
   font-size: 0.92rem;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   font-weight: 500;
 }
 
 .error-card {
-  background: #fff;
-  border: 1px solid #fee2e2;
+  background: var(--card-bg);
+  border: 1px solid var(--error-bg);
   border-radius: var(--radius-lg, 14px);
   padding: 1.5rem;
   text-align: center;
 }
 
 .error-msg {
-  color: var(--error-color, #991b1b);
+  color: var(--error-color);
   font-size: 0.95rem;
   line-height: 1.4;
 }
 
 /* Practice Card */
 .practice-card {
-  background: #ffffff;
-  border: 1px solid var(--border-color, #e5e5e5);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg, 14px);
   padding: 1.25rem 1rem;
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.05);
@@ -1011,7 +1012,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .practice-meta {
-  border-bottom: 1px solid var(--border-color, #e5e5e5);
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
   display: flex;
@@ -1024,14 +1025,14 @@ watch(typeFirstCompleted, (val) => {
   font-family: var(--heading-font);
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   margin: 0;
   letter-spacing: -0.01em;
 }
 
 .practice-trans {
   font-size: 0.76rem;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   font-weight: 500;
 }
 
@@ -1053,7 +1054,7 @@ watch(typeFirstCompleted, (val) => {
 .toolbar-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
 }
 
 .pill-group {
@@ -1065,9 +1066,9 @@ watch(typeFirstCompleted, (val) => {
 .pill-btn {
   padding: 0.35rem 0.65rem;
   border-radius: var(--radius-full, 9999px);
-  border: 1px solid var(--border-color, #e5e5e5);
-  background: var(--bg-color, #fafafa);
-  color: var(--text-main, #1a1a1a);
+  border: 1px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-main);
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
@@ -1075,14 +1076,14 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .pill-btn.is-active {
-  background-color: var(--accent-color, #2563eb);
-  border-color: var(--accent-color, #2563eb);
+  background: var(--action-fill);
+  border-color: var(--accent-color);
   color: #ffffff;
 }
 
 .mode-tip {
   font-size: 0.8rem;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   margin: 0 0 0.85rem;
   font-style: italic;
 }
@@ -1092,7 +1093,7 @@ watch(typeFirstCompleted, (val) => {
   font-family: var(--scripture-font);
   font-size: 1.15rem;
   line-height: 1.7;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   padding: 0.5rem 0;
   flex: 1;
 }
@@ -1112,7 +1113,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .vanish-word.is-hidden {
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   background-color: rgba(37, 99, 235, 0.08);
 }
 
@@ -1127,36 +1128,36 @@ watch(typeFirstCompleted, (val) => {
   margin: 0 0.2rem;
   font-family: var(--scripture-font);
   font-size: 16px; /* Crucial: 16px prevents iOS browser zoom on focus */
-  border: 1.5px solid var(--border-color, #e5e5e5);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm, 6px);
-  background: #ffffff;
-  color: var(--text-main, #1a1a1a);
+  background: var(--card-bg);
+  color: var(--text-main);
   text-align: center;
   transition: all 0.15s ease;
 }
 
 .fill-input-phone:focus {
   outline: none;
-  border-color: var(--accent-color, #2563eb);
+  border-color: var(--accent-color);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .fill-correct {
-  border-color: var(--success-color, #166534) !important;
-  background-color: var(--success-bg, #dcfce7) !important;
-  color: var(--success-color, #166534) !important;
+  border-color: var(--success-color) !important;
+  background-color: var(--success-bg) !important;
+  color: var(--success-color) !important;
 }
 
 .fill-incorrect {
-  border-color: var(--error-color, #991b1b) !important;
-  background-color: var(--error-bg, #fee2e2) !important;
-  color: var(--error-color, #991b1b) !important;
+  border-color: var(--error-color) !important;
+  background-color: var(--error-bg) !important;
+  color: var(--error-color) !important;
 }
 
 /* Mode 3: Word Choice */
 .wc-progress-box {
-  background: var(--bg-color, #fafafa);
-  border: 1px solid var(--border-color, #e5e5e5);
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md, 10px);
   padding: 0.85rem;
   min-height: 60px;
@@ -1181,19 +1182,19 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .wc-solved {
-  color: var(--success-color, #166534);
+  color: var(--success-color);
   font-weight: 600;
 }
 
 .wc-active {
   background-color: rgba(37, 99, 235, 0.15);
-  border: 1.5px solid var(--accent-color, #2563eb);
-  color: var(--accent-color, #2563eb);
+  border: 1.5px solid var(--accent-color);
+  color: var(--accent-color);
   font-weight: 600;
 }
 
 .wc-pending {
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
 }
 
 .wc-blank-indicator {
@@ -1208,7 +1209,7 @@ watch(typeFirstCompleted, (val) => {
 .wc-prompt {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   margin: 0 0 0.65rem;
   text-align: center;
 }
@@ -1222,12 +1223,12 @@ watch(typeFirstCompleted, (val) => {
 
 .wc-option-chip {
   padding: 0.6rem 1.1rem;
-  background: #ffffff;
-  border: 1.5px solid var(--border-color, #e5e5e5);
+  background: var(--card-bg);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-full, 9999px);
   font-family: var(--scripture-font);
   font-size: 1.05rem;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: all 0.15s ease;
@@ -1236,19 +1237,19 @@ watch(typeFirstCompleted, (val) => {
 
 .wc-option-chip:active {
   transform: scale(0.95);
-  background-color: var(--disclaimer-bg, #f0f0f0);
+  background-color: var(--disclaimer-bg);
 }
 
 .wc-option-error {
-  border-color: var(--error-color, #991b1b) !important;
-  background-color: var(--error-bg, #fee2e2) !important;
-  color: var(--error-color, #991b1b) !important;
+  border-color: var(--error-color) !important;
+  background-color: var(--error-bg) !important;
+  color: var(--error-color) !important;
 }
 
 .chip-error {
-  border-color: var(--error-color, #991b1b) !important;
-  background-color: var(--error-bg, #fee2e2) !important;
-  color: var(--error-color, #991b1b) !important;
+  border-color: var(--error-color) !important;
+  background-color: var(--error-bg) !important;
+  color: var(--error-color) !important;
 }
 
 /* Mode 4: First Letter */
@@ -1257,8 +1258,8 @@ watch(typeFirstCompleted, (val) => {
   cursor: pointer;
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
-  background: var(--disclaimer-bg, #f0f0f0);
-  border-bottom: 1.5px solid var(--border-color, #e5e5e5);
+  background: var(--disclaimer-bg);
+  border-bottom: 1.5px solid var(--border-color);
   margin-bottom: 0.25rem;
   user-select: none;
   -webkit-user-select: none;
@@ -1267,8 +1268,8 @@ watch(typeFirstCompleted, (val) => {
 
 .first-letter-chip.is-revealed {
   background: rgba(37, 99, 235, 0.12);
-  border-bottom-color: var(--accent-color, #2563eb);
-  color: var(--accent-color, #2563eb);
+  border-bottom-color: var(--accent-color);
+  color: var(--accent-color);
   font-weight: 600;
 }
 
@@ -1283,8 +1284,8 @@ watch(typeFirstCompleted, (val) => {
 
 .type-box-phone {
   position: relative;
-  background: var(--bg-color, #fafafa);
-  border: 1.5px solid var(--border-color, #e5e5e5);
+  background: var(--bg-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md, 10px);
   padding: 1.15rem 1rem;
   min-height: 150px;
@@ -1297,7 +1298,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .type-box-phone:focus-within {
-  border-color: var(--accent-color, #2563eb);
+  border-color: var(--accent-color);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
@@ -1318,7 +1319,7 @@ watch(typeFirstCompleted, (val) => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   font-family: var(--body-font);
   font-size: 0.9rem;
   text-align: center;
@@ -1328,7 +1329,7 @@ watch(typeFirstCompleted, (val) => {
 
 .cursor-blink {
   font-weight: bold;
-  color: var(--accent-color, #2563eb);
+  color: var(--accent-color);
   animation: cursorBlink 0.9s infinite;
   margin-left: 1px;
 }
@@ -1339,23 +1340,23 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .type-char-correct {
-  color: var(--success-color, #166534);
+  color: var(--success-color);
   font-weight: 600;
 }
 
 .type-char-error {
   color: #ffffff;
-  background-color: var(--error-color, #991b1b);
+  background-color: #991b1b;
   border-radius: 2px;
   padding: 0 1px;
 }
 
 .type-char-future {
-  color: #a8a29e;
+  color: var(--text-light);
 }
 
 .type-char-punct {
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
 }
 
 .hidden {
@@ -1370,19 +1371,19 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .chip-correct {
-  color: var(--success-color, #166534);
+  color: var(--success-color);
   font-weight: 600;
 }
 
 .chip-revealed {
-  color: var(--accent-color, #2563eb);
+  color: var(--accent-color);
   font-style: italic;
   font-weight: 600;
 }
 
 .chip-error {
   color: #ffffff;
-  background-color: var(--error-color, #991b1b);
+  background-color: #991b1b;
   border-radius: 2px;
   padding: 0 4px;
 }
@@ -1396,7 +1397,7 @@ watch(typeFirstCompleted, (val) => {
 
 /* Victory Banner */
 .victory-banner {
-  background: var(--success-bg, #dcfce7);
+  background: var(--success-bg);
   border: 1px solid rgba(22, 101, 52, 0.2);
   border-radius: var(--radius-md, 10px);
   padding: 0.85rem 1rem;
@@ -1407,12 +1408,13 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .victory-icon {
-  font-size: 1.5rem;
+  color: var(--success-color);
+  flex-shrink: 0;
 }
 
 .victory-text {
   margin: 0;
-  color: var(--success-color, #166534);
+  color: var(--success-color);
   font-weight: 600;
   font-size: 0.95rem;
 }
@@ -1429,7 +1431,7 @@ watch(typeFirstCompleted, (val) => {
 .btn-primary {
   width: 100%;
   padding: 0.85rem 1.25rem;
-  background-color: var(--accent-color, #2563eb);
+  background: var(--action-fill);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-md, 10px);
@@ -1449,8 +1451,8 @@ watch(typeFirstCompleted, (val) => {
 .btn-subtle {
   padding: 0.6rem 1.2rem;
   background: transparent;
-  color: var(--accent-color, #2563eb);
-  border: 1px solid var(--border-color, #e5e5e5);
+  color: var(--accent-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-full, 9999px);
   font-size: 0.85rem;
   font-weight: 600;
@@ -1459,17 +1461,17 @@ watch(typeFirstCompleted, (val) => {
 
 .btn-subtle-sm {
   padding: 0.35rem 0.75rem;
-  background: #ffffff;
-  border: 1px solid var(--border-color, #e5e5e5);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-full, 9999px);
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-subtle-sm.hint-btn {
-  color: var(--accent-color, #2563eb);
+  color: var(--accent-color);
   border-color: rgba(37, 99, 235, 0.3);
 }
 
@@ -1481,11 +1483,11 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .note-success {
-  color: var(--success-color, #166534);
+  color: var(--success-color);
 }
 
 .note-error {
-  color: var(--error-color, #991b1b);
+  color: var(--error-color);
 }
 
 /* Bottom Sheet Modal Styles */
@@ -1501,7 +1503,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .sheet-drawer {
-  background: #ffffff;
+  background: var(--card-bg);
   width: 100%;
   max-height: 85vh;
   border-radius: 20px 20px 0 0;
@@ -1527,7 +1529,7 @@ watch(typeFirstCompleted, (val) => {
 .sheet-handle {
   width: 36px;
   height: 4px;
-  background: var(--border-color, #e5e5e5);
+  background: var(--border-color);
   border-radius: 2px;
 }
 
@@ -1543,21 +1545,21 @@ watch(typeFirstCompleted, (val) => {
   font-family: var(--heading-font);
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--accent-color, #2563eb);
+  color: var(--accent-color);
 }
 
 .sheet-close-btn {
   background: transparent;
   border: none;
   font-size: 1.15rem;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   cursor: pointer;
   padding: 0.25rem 0.5rem;
 }
 
 .sheet-segmented {
   display: flex;
-  background: var(--bg-color, #fafafa);
+  background: var(--bg-color);
   padding: 0.25rem;
   border-radius: var(--radius-md, 10px);
   margin-bottom: 1rem;
@@ -1571,14 +1573,14 @@ watch(typeFirstCompleted, (val) => {
   background: transparent;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-light, #71717a);
+  color: var(--text-light);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .sheet-segment-btn.is-active {
-  background: #ffffff;
-  color: var(--accent-color, #2563eb);
+  background: var(--card-bg);
+  color: var(--accent-color);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
@@ -1590,7 +1592,7 @@ watch(typeFirstCompleted, (val) => {
   display: block;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text-main, #1a1a1a);
+  color: var(--text-main);
   margin-bottom: 0.3rem;
 }
 
@@ -1600,10 +1602,10 @@ watch(typeFirstCompleted, (val) => {
   width: 100%;
   padding: 0.7rem 0.85rem;
   font-size: 16px; /* 16px prevents iOS zoom */
-  border: 1.5px solid var(--border-color, #e5e5e5);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm, 6px);
-  background: #ffffff;
-  color: var(--text-main, #1a1a1a);
+  background: var(--card-bg);
+  color: var(--text-main);
   box-sizing: border-box;
 }
 
@@ -1611,12 +1613,12 @@ watch(typeFirstCompleted, (val) => {
 .sheet-select:focus,
 .sheet-textarea:focus {
   outline: none;
-  border-color: var(--accent-color, #2563eb);
+  border-color: var(--accent-color);
 }
 
 .sheet-error-banner {
-  background: var(--error-bg, #fee2e2);
-  color: var(--error-color, #991b1b);
+  background: var(--error-bg);
+  color: var(--error-color);
   padding: 0.55rem 0.75rem;
   border-radius: var(--radius-sm, 6px);
   font-size: 0.82rem;
@@ -1676,7 +1678,7 @@ watch(typeFirstCompleted, (val) => {
   padding: 0.4rem 0.65rem;
   border-radius: 9999px;
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #ffffff);
+  background: var(--card-bg);
   color: var(--text-main);
   font-size: 0.78rem;
   font-weight: 600;
@@ -1684,7 +1686,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .app-bar-badge {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -1701,7 +1703,7 @@ watch(typeFirstCompleted, (val) => {
 
 .dot-local { background: var(--text-light); }
 .dot-idle { background: #94a3b8; }
-.dot-synced { background: var(--secondary-color, #5a7a68); }
+.dot-synced { background: #107565; }
 .dot-syncing { background: #f59e0b; }
 .dot-error { background: #dc2626; }
 
@@ -1727,7 +1729,7 @@ watch(typeFirstCompleted, (val) => {
   padding: 0.28rem 0.55rem;
   border-radius: 9999px;
   border: 1px solid var(--border-color);
-  background: var(--bg-color, #f7f5f0);
+  background: var(--bg-color);
   color: var(--text-main);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1745,8 +1747,8 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .phone-save-btn.is-saved {
-  background: var(--secondary-color, #5a7a68);
-  border-color: var(--secondary-color, #5a7a68);
+  background: #107565;
+  border-color: var(--secondary-color);
   color: #ffffff;
 }
 </style>

@@ -268,7 +268,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-onboarding-modal {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-radius: var(--radius-xl, 20px);
   box-shadow: var(--shadow-xl);
   width: 100%;
@@ -333,7 +333,7 @@ const handleStartFresh = () => {
   gap: 0.75rem 1.25rem;
   padding: 0.85rem 1.1rem;
   margin-bottom: 1.35rem;
-  background: var(--disclaimer-bg, #f0ece4);
+  background: var(--disclaimer-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
 }
@@ -355,7 +355,7 @@ const handleStartFresh = () => {
   padding: 0.38rem 0.85rem;
   border-radius: var(--radius-full, 9999px);
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #ffffff);
+  background: var(--card-bg);
   color: var(--text-main);
   font-size: 0.85rem;
   font-weight: 600;
@@ -369,7 +369,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-quick-btn-accent {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #ffffff;
 }
@@ -416,6 +416,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-count-input {
+  background: var(--bg-color);
   width: 72px;
   height: 38px;
   text-align: center;
@@ -444,7 +445,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-pill-btn.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
   font-weight: 600;
@@ -475,6 +476,8 @@ const handleStartFresh = () => {
 }
 
 .ttb-search-input {
+  background: var(--bg-color);
+  color: var(--text-main);
   flex: 1;
   min-width: 200px;
   padding: 0.55rem 0.85rem;
@@ -499,7 +502,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-tab-btn.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
   font-weight: 600;
@@ -601,14 +604,14 @@ const handleStartFresh = () => {
   height: 30px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  background: #fff;
+  background: var(--card-bg);
   font-size: 0.82rem;
   cursor: pointer;
   color: var(--text-main);
 }
 
 .ttb-ch-pill.selected {
-  background: var(--secondary-color);
+  background: #107565;
   border-color: var(--secondary-color);
   color: #fff;
   font-weight: 600;
@@ -624,7 +627,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-btn-primary {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border: none;
   padding: 0.65rem 1.35rem;
@@ -635,7 +638,7 @@ const handleStartFresh = () => {
 }
 
 .ttb-btn-secondary {
-  background: #fff;
+  background: var(--card-bg);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   padding: 0.65rem 1.15rem;

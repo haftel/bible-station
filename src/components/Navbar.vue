@@ -1,212 +1,71 @@
-<template>
-  <nav class="navbar" aria-label="Main Navigation">
-    <div class="navbar-container">
-      <router-link to="/" class="navbar-brand" @click="closeMenu">
-        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22" width="24" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3C10 1.5 7 1 2 1C1.5 1 1 1.4 1 2v16c0 0.6 0.5 1 1 1c5 0 8 0.5 10 2"/>
-          <path d="M12 3c2-1.5 5-2 10-2c0.5 0 1 0.4 1 1v16c0 0.6-0.5 1-1 1c-5 0-8 0.5-10 2"/>
-          <line x1="12" y1="3" x2="12" y2="21"/>
-        </svg>
-        <span class="brand-title">Bible Station</span>
-      </router-link>
-
-      <button
-        class="nav-toggle"
-        :class="{ 'is-active': isMenuOpen }"
-        @click="toggleMenu"
-        aria-label="Toggle navigation menu"
-        :aria-expanded="isMenuOpen"
-      >
-        <span class="bar"></span>
-        <span class="bar"></span>
-        <span class="bar"></span>
-      </button>
-
-      <div class="nav-links" :class="{ 'nav-links-open': isMenuOpen }">
-        <router-link
-          to="/"
-          class="nav-item"
-          exact-active-class="nav-item-active"
-          @click="closeMenu"
-        >
-          Home
-        </router-link>
-        <router-link
-          to="/memory"
-          class="nav-item"
-          active-class="nav-item-active"
-          @click="closeMenu"
-        >
-          Scripture Memory Tool
-        </router-link>
-        <router-link
-          to="/verses-for-feelings"
-          class="nav-item"
-          active-class="nav-item-active"
-          @click="closeMenu"
-        >
-          Bible Verses for Feelings
-        </router-link>
-        <router-link
-          to="/throughthebible"
-          class="nav-item"
-          active-class="nav-item-active"
-          @click="closeMenu"
-        >
-          Read Through the Bible
-        </router-link>
-      </div>
-    </div>
-  </nav>
-</template>
-
 <script setup>
 import { ref } from 'vue'
+import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Sun } from '@lucide/vue'
 
-const isMenuOpen = ref(false)
-
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value
-}
-
-const closeMenu = () => {
-  isMenuOpen.value = false
+const links = [
+  ['/', 'Home', House],
+  ['/memory', 'Memory', Brain],
+  ['/throughthebible', 'Reading', BookOpenText],
+  ['/verses-for-feelings', 'Feelings', Heart],
+]
+const modes = [['light', Sun], ['system', Monitor], ['dark', Moon]]
+const root = document.documentElement
+const appearance = ref(root.dataset.theme || 'system')
+function select(mode) {
+  appearance.value = root.dataset.theme = mode
+  try { localStorage.setItem('bible_station_appearance_mode', mode) } catch {}
 }
 </script>
 
+<template>
+  <header class="bar">
+    <div class="inner">
+      <router-link class="brand" to="/">
+        <span><BookOpen :size="26" /></span>Bible Station
+      </router-link>
+      <nav aria-label="Main">
+        <router-link v-for="[path, label, icon] in links" :key="path" :to="path"
+          :class="{ selected: $route.path === '/memory/mobile' && path === '/memory' }">
+          <component :is="icon" :size="18" />{{ label }}
+        </router-link>
+      </nav>
+      <div class="modes" role="group" aria-label="Appearance">
+        <button v-for="[mode, icon] in modes" :key="mode" :title="`Use ${mode} appearance`"
+          :aria-label="`Use ${mode} appearance`" :aria-pressed="appearance === mode" @click="select(mode)">
+          <component :is="icon" :size="17" />
+        </button>
+      </div>
+    </div>
+  </header>
+</template>
+
 <style scoped>
-.navbar {
-  background-color: rgba(250, 250, 250, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(229, 229, 229, 0.6);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+.bar { background: var(--card-bg); border-bottom: 1px solid var(--border-color); }
+.inner, nav, a, .modes { display: flex; align-items: center; }
+.inner { max-width: 1184px; margin: auto; padding: 17px 32px; justify-content: space-between; gap: 12px; }
+a { text-decoration: none; color: var(--text-light); gap: 8px; }
+.brand { font: 800 23px var(--heading-font); letter-spacing: -.7px; color: var(--text-main); gap: 11px; }
+.brand span { display: grid; place-items: center; background: var(--action-fill); color: white; width: 41px; height: 41px; border-radius: 13px; }
+nav { gap: 5px; }
+nav a { padding: 9px 16px; border-radius: 24px; font-size: 15px; font-weight: 600; }
+nav a:hover, .modes button:hover { color: var(--accent-color); }
+.router-link-active:not(.brand), .selected { background: color-mix(in srgb, var(--accent-color) 11%, transparent); color: var(--accent-color); }
+.modes { padding: 4px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 24px; }
+button { display: grid; place-items: center; border: none; background: transparent; color: var(--text-light); border-radius: 18px; width: 34px; height: 30px; cursor: pointer; }
+button[aria-pressed=true] { color: var(--accent-color); background: var(--elevated); box-shadow: var(--shadow-sm); }
+@media(min-width: 761px) and (max-width: 925px) {
+  .inner { padding: 14px 24px; }
+  nav a { padding: 9px; font-size: 14px; gap: 5px; }
+  .brand { font-size: 20px; gap: 8px; }
 }
-
-.navbar-container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 64px;
+@media(max-width: 760px) {
+  .inner { padding: 12px 16px; flex-wrap: wrap; }
+  nav { order: 3; width: 100%; justify-content: space-evenly; }
 }
-
-.navbar-brand {
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.brand-icon {
-  color: var(--accent-color);
-  flex-shrink: 0;
-}
-
-.brand-title {
-  font-family: var(--heading-font);
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text-main);
-  letter-spacing: -0.3px;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.nav-item {
-  text-decoration: none;
-  color: var(--text-light);
-  font-weight: 500;
-  font-size: 0.9rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-full);
-  transition: all var(--transition-base);
-  position: relative;
-  white-space: nowrap;
-}
-
-.nav-item:hover {
-  color: var(--accent-color);
-  background-color: var(--disclaimer-bg);
-}
-
-.nav-item-active {
-  color: var(--accent-color);
-  font-weight: 600;
-  background-color: rgba(37, 99, 235, 0.08);
-}
-
-.nav-toggle {
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 28px;
-  height: 20px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.nav-toggle .bar {
-  display: block;
-  width: 100%;
-  height: 2px;
-  background-color: var(--text-main);
-  border-radius: 2px;
-  transition: all var(--transition-smooth);
-}
-
-@media (max-width: 768px) {
-  .nav-toggle {
-    display: flex;
-  }
-
-  .nav-links {
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    background-color: rgba(250, 250, 250, 0.97);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border-color);
-    flex-direction: column;
-    padding: 0.75rem 1rem;
-    gap: 0.25rem;
-    box-shadow: var(--shadow-lg);
-    display: none;
-  }
-
-  .nav-links-open {
-    display: flex;
-    animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .nav-item {
-    width: 100%;
-    padding: 0.7rem 1rem;
-    border-radius: var(--radius-sm);
-  }
-
-  .nav-toggle.is-active .bar:nth-child(1) {
-    transform: translateY(9px) rotate(45deg);
-  }
-
-  .nav-toggle.is-active .bar:nth-child(2) {
-    opacity: 0;
-  }
-
-  .nav-toggle.is-active .bar:nth-child(3) {
-    transform: translateY(-9px) rotate(-45deg);
-  }
+@media(max-width: 540px) {
+  .brand { font-size: 19px; gap: 7px; }
+  .brand span { width: 35px; height: 35px; }
+  nav a { flex-direction: column; padding: 6px 0; flex: 1; font-size: 12px; gap: 2px; border-radius: 14px; }
+  button { width: 31px; }
 }
 </style>
