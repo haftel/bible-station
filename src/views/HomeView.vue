@@ -1,242 +1,127 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { ArrowRight, Brain, BookOpenText, Heart, ChevronLeft, ChevronRight, Copy, Check, Quote } from '@lucide/vue'
+import VerseLandscape from '@/components/VerseLandscape.vue'
+
+const tools = [
+  { title: 'Scripture Memory', icon: Brain, path: '/memory', action: 'Start practicing',
+    description: 'Learn verses by heart with word games and typing exercises.' },
+  { title: 'Through the Bible', icon: BookOpenText, path: '/throughthebible', action: 'Start reading',
+    description: 'Follow a reading plan or explore chapter by chapter at your own pace.' },
+  { title: 'Verses for Feelings', icon: Heart, path: '/verses-for-feelings', action: 'Find a verse',
+    description: 'Find comfort and encouragement in Scripture for how you feel today.' },
+]
+const translation = 'NIV'
+const verses = [
+  ['Your word is a lamp for my feet, a light on my path.', 'Psalm 119:105'],
+  ['We love because he first loved us.', '1 John 4:19'],
+  ['When I am afraid, I put my trust in you.', 'Psalm 56:3'],
+  ['For we live by faith, not by sight.', '2 Corinthians 5:7'],
+  ['The Lord is my shepherd, I lack nothing.', 'Psalm 23:1'],
+]
+const index = ref(0)
+const verse = computed(() => verses[index.value])
+const feedback = ref('')
+let timeout
+function move(step) {
+  feedback.value = ''
+  index.value = (index.value + step + verses.length) % verses.length
+}
+async function copy() {
+  const [text, reference] = verse.value
+  try {
+    await navigator.clipboard.writeText(`${text} — ${reference} (${translation})`)
+    feedback.value = 'Copied'
+  } catch { feedback.value = 'Copy unavailable' }
+  clearTimeout(timeout)
+  timeout = setTimeout(() => feedback.value = '', 2200)
+}
+</script>
+
 <template>
-  <div class="home-view">
-    <header class="hero-header">
-      <h1 class="hero-title">Bible Station</h1>
-      <p class="hero-subtitle">Your daily stop for scripture, strength, and spiritual growth.</p>
-    </header>
-
-    <main class="home-container">
-      <section class="welcome-section">
-        <strong>Welcome!</strong>
-        If you want to hide God's word in your heart or find encouragement from scripture, you have come to the right place. My goal with this site is to help you connect with scripture more deeply in your everyday life.
-      </section>
-
-      <div class="mission-grid">
-        <article class="feature-card">
-          <h2 class="feature-title">Memorize the Word</h2>
-          <div class="feature-content">
-            <p>Throughout scripture, we are told of the joy and wisdom that is found in hiding the word of God in our hearts. Our scripture memory tool uses tried and true methods to help you keep the words of scripture on your heart and mind.</p>
-            <router-link to="/memory" class="feature-btn">Start Memorizing &rarr;</router-link>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h2 class="feature-title">Read Through the Bible</h2>
-          <div class="feature-content">
-            <p>Begin your journey through God's word in its entirety. Our Read Through the Bible tool guides you chapter by chapter with summaries, historical context, and progress tracking. Choose which translation to read from over a dozen options.</p>
-            <router-link to="/throughthebible" class="feature-btn">Start Reading &rarr;</router-link>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h2 class="feature-title">Find Encouragement</h2>
-          <div class="feature-content">
-            <p>No matter what you are going through, there is something the Lord wants to tell you to encourage you. With our "Verses for Feelings" tool, find the exact verse to speak to you.</p>
-            <router-link to="/verses-for-feelings" class="feature-btn">Verses for Feelings &rarr;</router-link>
-          </div>
-        </article>
+  <div class="home">
+    <section class="feature" aria-label="Featured Scripture">
+      <VerseLandscape class="scene"/>
+      <div class="label"><Quote :size="18" fill="currentColor"/> Featured Scripture</div>
+      <div aria-live="polite">
+        <blockquote>“{{ verse[0] }}”</blockquote>
+        <div class="reference">{{ verse[1] }} <span>{{ translation }}</span></div>
       </div>
-
-      <section class="hero-verse-banner">
-        <blockquote class="hero-bible-verse">
-          "Your word is a lamp for my feet, a light on my path."
-          <cite>- Psalm 119:105 NIV</cite>
-        </blockquote>
-      </section>
-    </main>
+      <div class="actions">
+        <button aria-label="Previous verse" @click="move(-1)"><ChevronLeft/></button>
+        <button aria-label="Next verse" @click="move(1)"><ChevronRight/></button>
+        <button class="copy" @click="copy"><Check v-if="feedback === 'Copied'"/><Copy v-else/>
+          <span aria-live="polite">{{ feedback || 'Copy verse' }}</span>
+        </button>
+      </div>
+    </section>
+    <h1>Explore Bible Station</h1>
+    <div class="tools">
+      <router-link v-for="tool in tools" :key="tool.path" :to="tool.path">
+        <span class="icon"><component :is="tool.icon" :size="29" :stroke-width="1.9"/></span>
+        <h2>{{ tool.title }}</h2>
+        <p>{{ tool.description }}</p>
+        <span class="action">{{ tool.action }} <ArrowRight :size="18"/></span>
+      </router-link>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.hero-header {
-  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
-  color: #ffffff;
-  text-align: center;
-  padding: 7rem 1.5rem 6rem;
-  margin-bottom: 4rem;
+.home { max-width: 1184px; margin: auto; padding: 38px 32px 26px; }
+.feature {
+  isolation: isolate; position: relative; overflow: hidden; color: white;
+  padding: 36px 46px; background: #393f9b; border-radius: 26px;
+  box-shadow: 0 8px 24px #242c751a;
 }
-
-.hero-title {
-  font-family: var(--heading-font);
-  font-size: 4rem;
-  color: #ffffff;
-  margin: 0 0 1.5rem 0;
-  letter-spacing: -1px;
-  font-weight: 700;
-  line-height: 1.1;
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.label, .reference, .actions, button, .action { display: flex; align-items: center; gap: 10px; }
+.label { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 1.7px; color: #e2e4ff; }
+.label svg { transform: rotate(180deg); }
+blockquote { font: 500 clamp(29px, 3.1vw, 39px)/1.26 var(--scripture-font); letter-spacing: -.7px; margin: 20px 0 16px; max-width: 56%; text-wrap: balance; }
+.reference { font-size: 16px; font-weight: 600; }
+.reference span { background: #ffffff24; padding: 2px 8px; font-size: 11px; letter-spacing: .7px; border-radius: 6px; }
+.actions { margin-top: 29px; }
+button { height: 37px; min-width: 37px; justify-content: center; cursor: pointer; color: inherit; border-radius: 24px; background: #ffffff14; border: 1px solid #ffffff50; }
+button svg { width: 18px; }
+button:hover { background: #ffffff35; }
+.copy { padding: 0 15px; font: 600 13px var(--body-font); margin-left: 5px; gap: 8px; }
+.copy svg { width: 15px; }
+h1, h2 { font: 800 27px/1.25 var(--heading-font); letter-spacing: -.65px; }
+h1 { margin: 38px 0 19px; }
+.tools { display: grid; grid-template-columns: repeat(3,1fr); gap: 21px; }
+a {
+  --tint: var(--accent-color);
+  display: flex; flex-direction: column; padding: 27px; color: var(--text-main);
+  text-decoration: none; border: 1px solid var(--border-color); border-radius: 22px;
+  background: var(--card-bg); box-shadow: 0 5px 14px #19233c09;
+  transition: box-shadow .2s, border-color .2s;
 }
-
-.hero-subtitle {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 1.2rem;
-  font-weight: 400;
-  max-width: 520px;
-  margin: 0 auto;
-  line-height: 1.8;
-  letter-spacing: 0.01em;
+a:nth-child(2) { --tint: var(--secondary-color); }
+a:nth-child(3) { --tint: light-dark(#a33b71, #ff9acb); }
+a:hover { border-color: var(--tint); box-shadow: var(--shadow-md); }
+.icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; color: var(--tint); background: color-mix(in srgb, var(--tint) 12%, transparent); }
+h2 { margin: 19px 0 8px; font-size: 22px; }
+p { font-size: 15.5px; line-height: 1.6; color: var(--text-light); margin: 0 0 25px; }
+.action { color: var(--tint); font-weight: 650; font-size: 15px; margin-top: auto; }
+@media(max-width: 950px) {
+  .tools { gap: 12px; }
+  a { padding: 18px; }
+  h2 { font-size: 19px; }
+  .feature { padding: 30px; }
 }
-
-.home-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 1.5rem 4rem;
-}
-
-.welcome-section {
-  text-align: center;
-  max-width: 660px;
-  margin: 0 auto 4.5rem auto;
-  font-size: 1.1rem;
-  color: var(--text-light);
-  line-height: 1.85;
-}
-
-.welcome-section strong {
-  display: block;
-  font-family: var(--heading-font);
-  color: var(--text-main);
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  letter-spacing: -0.3px;
-}
-
-.mission-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  margin-bottom: 4.5rem;
-}
-
-@media (min-width: 768px) {
-  .mission-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.feature-card {
-  background: #ffffff;
-  border-radius: var(--radius-lg);
-  padding: 2.75rem 2.25rem;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border-color);
-  text-align: center;
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
-  display: flex;
-  flex-direction: column;
-}
-
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-}
-
-.feature-title {
-  margin-top: 0;
-  margin-bottom: 1.25rem;
-  font-family: var(--heading-font);
-  color: var(--text-main);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-
-.feature-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  justify-content: space-between;
-}
-
-.feature-content p {
-  margin: 0 0 1.75rem 0;
-  color: var(--text-light);
-  font-size: 0.95rem;
-  line-height: 1.75;
-}
-
-.feature-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.feature-btn {
-  display: inline-block;
-  background-color: var(--accent-color);
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.75rem 1.75rem;
-  border-radius: var(--radius-full);
-  transition: all var(--transition-base);
-  box-shadow: var(--shadow-xs);
-  letter-spacing: 0.01em;
-}
-
-.feature-btn:hover {
-  opacity: 0.92;
-  box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.2);
-  transform: translateY(-1px);
-}
-
-.feature-link-sub {
-  font-size: 0.85rem;
-  color: var(--accent-color);
-  text-decoration: none;
-  font-weight: 500;
-  transition: opacity var(--transition-fast);
-}
-
-.feature-link-sub:hover {
-  opacity: 0.7;
-}
-
-.hero-verse-banner {
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-lg);
-  padding: 4rem 2.5rem;
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.hero-bible-verse {
-  font-family: var(--scripture-font);
-  font-size: 1.5rem;
-  font-style: italic;
-  color: var(--text-main);
-  margin: 0;
-  padding: 0;
-  line-height: 1.7;
-  border-left: none;
-}
-
-.hero-bible-verse cite {
-  display: block;
-  font-family: var(--body-font);
-  font-size: 0.95rem;
-  font-style: normal;
-  font-weight: 600;
-  margin-top: 1.75rem;
-  color: var(--text-light);
-  letter-spacing: 0.02em;
-}
-
-@media (max-width: 600px) {
-  .hero-title {
-    font-size: 2.75rem;
-  }
-  
-  .hero-header {
-    padding: 5rem 1.25rem 4rem;
-  }
-
-  .hero-verse-banner {
-    padding: 3rem 1.5rem;
-  }
-
-
+@media(max-width: 760px) {
+  .home { padding: 20px 16px; }
+  .tools { grid-template-columns: 1fr; }
+  a { display: grid; grid-template-columns: auto 1fr; gap: 5px 15px; }
+  .icon { grid-row: 1/4; width: 46px; height: 46px; }
+  h2, p { margin: 0; }
+  p, .action { font-size: 14px; }
+  .action { margin-top: 5px; }
+  h1 { font-size: 23px; margin: 26px 0 14px; }
+  .feature { padding: 24px 22px 172px; background: linear-gradient(#4544a3, #6054b6); }
+  .scene { inset: auto 0 0 auto; width: 740px; height: 204px; mask-image: linear-gradient(transparent,black 42%); }
+  blockquote { max-width: 100%; font-size: 27px; margin: 16px 0; }
+  .actions { margin-top: 18px; }
 }
 </style>

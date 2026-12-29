@@ -140,7 +140,7 @@ const formatDate = (iso) => {
 .mem-drawer {
   width: 100%;
   max-width: 440px;
-  background: var(--bg-color, #f7f5f0);
+  background: var(--bg-color);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -153,7 +153,7 @@ const formatDate = (iso) => {
   align-items: center;
   justify-content: space-between;
   padding: 1.2rem 1.4rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -183,7 +183,7 @@ const formatDate = (iso) => {
   display: flex;
   gap: 0.4rem;
   padding: 0.75rem 1.15rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
   overflow-x: auto;
 }
@@ -195,7 +195,7 @@ const formatDate = (iso) => {
   padding: 0.32rem 0.7rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--bg-color, #f7f5f0);
+  background: var(--bg-color);
   color: var(--text-light);
   font-size: 0.8rem;
   font-weight: 600;
@@ -204,7 +204,7 @@ const formatDate = (iso) => {
 }
 
 .mem-filter-pill.is-active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
 }
@@ -239,7 +239,7 @@ const formatDate = (iso) => {
 }
 
 .mem-verse-item {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1rem 1.1rem;
@@ -272,7 +272,7 @@ const formatDate = (iso) => {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-light);
-  background: var(--bg-subtle, #f0ece4);
+  background: var(--bg-subtle);
   padding: 0.15rem 0.45rem;
   border-radius: var(--radius-sm);
 }
@@ -283,20 +283,20 @@ const formatDate = (iso) => {
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--bg-color, #f7f5f0);
+  background: var(--bg-color);
   color: var(--text-main);
   cursor: pointer;
 }
 
 .mem-status-select.status-mastered {
-  background: #e6f4ea;
+  background: var(--success-bg);
   border-color: #a8dab5;
-  color: #1e6b3a;
+  color: var(--success-color);
 }
 
 .mem-status-select.status-reviewing {
-  background: #e8f1f2;
-  border-color: #b4d2d4;
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
   color: var(--accent-color);
 }
 
@@ -338,7 +338,7 @@ const formatDate = (iso) => {
 }
 
 .mem-secondary-link {
-  background: var(--bg-color, #f7f5f0);
+  background: var(--bg-color);
   border: 1px solid var(--border-color);
   color: var(--text-main);
   font-weight: 600;
@@ -359,6 +359,6 @@ const formatDate = (iso) => {
 }
 
 .mem-remove-btn:hover {
-  color: #b91c1c;
+  color: var(--error-color);
 }
 </style>

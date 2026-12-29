@@ -40,8 +40,10 @@ Live Site: [https://biblestation.org](https://biblestation.org)
 
 - **Framework**: [Vue 3](https://vuejs.org/) (Composition API, `<script setup>`)
 - **Build Tool**: [Vite](https://vitejs.dev/)
-- **Routing**: [Vue Router 4](https://router.vuejs.org/) (HTML5 Web History with SPA fallback for GitHub Pages)
-- **Styling**: Vanilla CSS with custom CSS variables (Design Tokens)
+- **Routing**: [Vue Router 4](https://router.vuejs.org/) (HTML5 Web History with lazy-loaded route chunks & SPA fallback for GitHub Pages)
+- **Icons**: [`@lucide/vue`](https://lucide.dev/)
+- **Typography**: Self-hosted [`@fontsource-variable/nunito`](https://fontsource.org/) and [`@fontsource-variable/source-serif-4`](https://fontsource.org/)
+- **Styling**: Vanilla CSS with CSS Custom Properties, `light-dark()` color tokens, and Light / System / Dark theme switching
 - **CI/CD**: GitHub Actions deploying to **GitHub Pages** on commits to `main`
 
 ---
@@ -59,13 +61,16 @@ bible-station/
 │   ├── data/
 │   │   ├── chapter-guides/       # Per-book chapter summaries & curated historical context JSONs (66 books, 1,189 chapters)
 │   │   └── translations/         # Local Bible translation JSON datasets
-│   └── favicon.svg               # SVG bible icon favicon (with background for dark mode)
+│   ├── Dark.png                  # Dark-mode favicon
+│   ├── Light.png                 # Light-mode favicon
+│   └── favicon.svg               # Legacy SVG bible icon favicon
 ├── src/
 │   ├── assets/
 │   │   └── styles/
-│   │       └── main.css          # Design tokens (colors, shadows, radii, transitions), DM Sans & Source Serif 4 fonts, reset & utilities
+│   │       └── main.css          # Light/dark design tokens, self-hosted Nunito & Source Serif 4 fonts, reset & utilities
 │   ├── components/
-│   │   ├── Navbar.vue            # Responsive global top navigation bar
+│   │   ├── Navbar.vue            # Responsive global top navigation bar with appearance switcher
+│   │   ├── VerseLandscape.vue    # Procedural SVG landscape backdrop for Home featured scripture card
 │   │   └── AppFooter.vue         # Global application footer
 │   ├── composables/
 │   │   └── useScriptureMemory.js # Core scripture engine & 6 memory game state machines
@@ -100,9 +105,9 @@ bible-station/
 - Node.js (version 20.x recommended)
 - npm (version 10.x or higher)
 
-### External Dependencies
-- **[DM Sans](https://fonts.google.com/specimen/DM+Sans)** typeface loaded via Google Fonts CDN (weights 400, 500, 600, 700) for clean modern display and UI body typography.
-- **[Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4)** typeface loaded via Google Fonts CDN (weights 400, 500, 600, 700 + italic) for scripture and devotional reading typography.
+### Fonts & Icons
+- **Nunito Variable** (`@fontsource-variable/nunito`) and **Source Serif 4 Variable** (`@fontsource-variable/source-serif-4`) are bundled locally via npm (no external Google Fonts requests required).
+- **Lucide Icons** (`@lucide/vue`) are bundled locally for UI and navigation iconography.
 
 ### Installation
 

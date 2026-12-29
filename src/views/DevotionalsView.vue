@@ -267,7 +267,7 @@ onMounted(() => {
   top: -2.25rem;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 600;
@@ -341,7 +341,7 @@ onMounted(() => {
 
 .pagination-btn:hover:not(:disabled):not(.pagination-btn-active) {
   background-color: var(--disclaimer-bg);
-  border-color: #d4d4d4;
+  border-color: var(--border-color);
 }
 
 .pagination-btn:disabled {
@@ -350,7 +350,7 @@ onMounted(() => {
 }
 
 .pagination-btn-active {
-  background-color: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #ffffff;
   font-weight: 600;

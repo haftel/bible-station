@@ -1,15 +1,14 @@
 <template>
   <div class="memory-view">
     <header class="page-header">
-      <h1 class="page-title">Scripture Memorizer</h1>
-      <p class="page-subtitle">Fetch a verse or paste your own to practice memorization.</p>
-      <p class="mobile-cta">
-        <router-link to="/memory/mobile" class="mobile-cta-link">
-          📱 Using a mobile device? Switch to our mobile-friendly page!
-        </router-link>
-      </p>
+      <h1 class="page-title">Scripture Memory</h1>
+      <p class="page-subtitle">Choose a passage or paste your own text to practice.</p>
       <div class="memory-top-actions">
+        <router-link to="/memory/mobile" class="mem-action-pill">
+          <Smartphone :size="16"/>Mobile view
+        </router-link>
         <button type="button" class="mem-action-pill" @click="showSavedDrawer = true">
+          <Bookmark :size="16"/>
           <span>Saved Verses</span>
           <span v-if="savedCounts.all" class="mem-badge-count">{{ savedCounts.all }}</span>
         </button>
@@ -611,6 +610,7 @@
 </template>
 
 <script setup>
+import { Bookmark, Smartphone } from '@lucide/vue'
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { generateWordOptions, cleanBollsVerseText } from '@/composables/useScriptureMemory'
@@ -1670,43 +1670,24 @@ watch(typeFirstCompleted, (val) => {
 <style scoped>
 .page-header {
   text-align: center;
-  padding: 4rem 1.5rem 2rem;
+  padding: 2.5rem 1.5rem 1.5rem;
   max-width: 800px;
   margin: 0 auto;
 }
 
 .page-title {
   font-family: var(--heading-font);
-  font-size: 2.75rem;
-  font-weight: 700;
+  font-size: 2.25rem;
+  font-weight: 800;
   color: var(--text-main);
   margin-bottom: 0.5rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
-.mobile-cta {
-  margin: 0.85rem 0 0;
-}
-
-.mobile-cta-link {
-  display: inline-block;
-  font-family: var(--body-font);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--accent-color);
-  background-color: var(--disclaimer-bg);
-  border: 1px solid var(--border-color);
-  padding: 0.45rem 1rem;
-  border-radius: var(--radius-full);
-  text-decoration: none;
-  transition: all var(--transition-base);
-}
-
-.mobile-cta-link:hover {
-  background-color: #e5e5e5;
-  border-color: var(--accent-color);
-  text-decoration: none;
+.page-subtitle {
+  margin: 0;
+  font-size: 1rem;
 }
 
 .error-banner {
@@ -1725,7 +1706,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .dashboard-header {
-  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  background: var(--action-fill);
   color: #ffffff;
   padding: 2.25rem 1.5rem;
   text-align: center;
@@ -1769,13 +1750,13 @@ watch(typeFirstCompleted, (val) => {
 
 .tab-btn:hover {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--elevated);
 }
 
 .tab-active {
   color: var(--accent-color);
   border-bottom-color: transparent;
-  background-color: #ffffff;
+  background: var(--card-bg);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1829,7 +1810,7 @@ watch(typeFirstCompleted, (val) => {
 
 .toolbar-btn:hover,
 .toolbar-btn-active {
-  background: #e5e5e5;
+  background: var(--border-color);
   border-color: var(--accent-color);
   color: var(--accent-color);
   font-weight: 600;
@@ -1871,7 +1852,7 @@ watch(typeFirstCompleted, (val) => {
 .fill-input:focus {
   outline: none;
   border-bottom-color: var(--accent-color);
-  background-color: #ffffff;
+  background: var(--card-bg);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
@@ -1952,7 +1933,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .wc-option-btn {
-  background: #ffffff;
+  background: var(--card-bg);
   border: 1.5px solid var(--border-color);
   padding: 0.55rem 1.2rem;
   border-radius: var(--radius-full);
@@ -1966,7 +1947,7 @@ watch(typeFirstCompleted, (val) => {
 
 .wc-option-btn:hover {
   border-color: var(--accent-color);
-  background: #fafafa;
+  background: var(--bg-color);
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
@@ -2079,7 +2060,7 @@ watch(typeFirstCompleted, (val) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(250, 250, 250, 0.85);
+  background: var(--elevated);
   border-radius: var(--radius-md);
   font-family: var(--body-font);
   font-size: 1rem;
@@ -2089,7 +2070,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .type-focus-hint:hover {
-  background: rgba(250, 250, 250, 0.7);
+  background: var(--elevated);
   color: var(--accent-color);
 }
 
@@ -2161,7 +2142,7 @@ watch(typeFirstCompleted, (val) => {
   width: 100%;
   text-align: left;
   cursor: pointer;
-  background-color: #fff;
+  background: var(--card-bg);
   user-select: none;
 }
 
@@ -2196,7 +2177,7 @@ watch(typeFirstCompleted, (val) => {
   left: 0;
   right: 0;
   z-index: 50;
-  background: #ffffff;
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
@@ -2278,7 +2259,7 @@ watch(typeFirstCompleted, (val) => {
 
 .translation-option-item:hover,
 .translation-option-item.is-highlighted {
-  background-color: #f5f5f5;
+  background-color: var(--bg-subtle);
   color: var(--accent-color);
 }
 
@@ -2316,7 +2297,7 @@ watch(typeFirstCompleted, (val) => {
 .btn-switch-custom-inline {
   display: inline-block;
   padding: 0.45rem 0.9rem;
-  background-color: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-sm);
@@ -2362,11 +2343,11 @@ watch(typeFirstCompleted, (val) => {
 
 .mode-pill-btn:hover {
   color: var(--text-main);
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--elevated);
 }
 
 .mode-pill-btn.is-active {
-  background-color: #ffffff;
+  background: var(--card-bg);
   color: var(--accent-color);
   font-weight: 600;
   box-shadow: var(--shadow-sm);
@@ -2403,13 +2384,13 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .inline-text-action:hover {
-  color: #1d4ed8;
+  color: var(--accent-color);
 }
 
 /* Translation Dropdown Footer */
 .translation-dropdown-footer {
   border-top: 1px solid var(--border-color);
-  background-color: #fafafa;
+  background-color: var(--bg-color);
   padding: 0.5rem 0.75rem;
   flex-shrink: 0;
 }
@@ -2420,7 +2401,7 @@ watch(typeFirstCompleted, (val) => {
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0.65rem;
-  background-color: #ffffff;
+  background: var(--card-bg);
   border: 1px dashed var(--accent-color);
   border-radius: var(--radius-sm);
   color: var(--accent-color);
@@ -2519,7 +2500,7 @@ watch(typeFirstCompleted, (val) => {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  background-color: #ffffff;
+  background: var(--card-bg);
   border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 0.85rem 2.5rem 0.85rem 1.15rem;
@@ -2609,13 +2590,16 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .mem-action-pill {
+  font-family: inherit;
+  text-decoration: none;
+  line-height: 1.5;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.42rem 0.9rem;
   border-radius: 9999px;
   border: 1px solid var(--border-color);
-  background: var(--card-bg, #ffffff);
+  background: var(--card-bg);
   color: var(--text-main);
   font-size: 0.85rem;
   font-weight: 600;
@@ -2629,7 +2613,7 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .mem-badge-count {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -2646,7 +2630,7 @@ watch(typeFirstCompleted, (val) => {
 
 .dot-local { background: var(--text-light); }
 .dot-idle { background: #94a3b8; }
-.dot-synced { background: var(--secondary-color, #5a7a68); }
+.dot-synced { background: #107565; }
 .dot-syncing { background: #f59e0b; }
 .dot-error { background: #dc2626; }
 
@@ -2688,12 +2672,12 @@ watch(typeFirstCompleted, (val) => {
 }
 
 .mem-save-verse-btn:hover {
-  background: #ffffff;
+  background: white;
   color: #1e3a5f;
 }
 
 .mem-save-verse-btn.is-saved {
-  background: #ffffff;
+  background: white;
   border-color: #ffffff;
   color: #1e3a5f;
 }

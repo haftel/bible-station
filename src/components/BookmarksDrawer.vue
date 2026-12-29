@@ -59,7 +59,7 @@ defineEmits(['close', 'open-bookmark', 'remove'])
 .ttb-drawer {
   width: 100%;
   max-width: 420px;
-  background: var(--bg-color, #fafafa);
+  background: var(--bg-color);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -72,7 +72,7 @@ defineEmits(['close', 'open-bookmark', 'remove'])
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.4rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -121,7 +121,7 @@ defineEmits(['close', 'open-bookmark', 'remove'])
 }
 
 .ttb-bookmark-item {
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1rem 1.1rem;

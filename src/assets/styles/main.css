@@ -1,24 +1,33 @@
+@import '@fontsource-variable/nunito/index.css';
+@import '@fontsource-variable/source-serif-4/index.css';
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 :root {
-  /* === Quiet Modern Palette === */
-  --bg-color: #fafafa;
-  --bg-subtle: #f5f5f5;
-  --text-main: #1a1a1a;
-  --text-light: #71717a;
-  --accent-color: #2563eb;
-  --secondary-color: #16a34a;
-  --primary-color: #2563eb;
-  --disclaimer-bg: #f0f0f0;
-  --border-color: #e5e5e5;
-  --card-bg: #ffffff;
-  --success-color: #166534;
-  --success-bg: #dcfce7;
-  --error-color: #991b1b;
-  --error-bg: #fee2e2;
+  color-scheme: light dark;
+  --bg-color: light-dark(#f3f5fa, #10131d);
+  --bg-subtle: light-dark(#e7ecf6, #252c40);
+  --text-main: light-dark(#19233c, #f3f5ff);
+  --text-light: light-dark(#56637b, #b2bdd5);
+  --accent-color: light-dark(#4055b5, #98acff);
+  --secondary-color: light-dark(#107565, #62cfb8);
+  --primary-color: var(--accent-color);
+  --disclaimer-bg: var(--bg-subtle);
+  --border-color: light-dark(#dce2ef, #343d56);
+  --card-bg: light-dark(#fff, #1b2030);
+  --elevated: light-dark(#fff, #282f44);
+  --success-color: light-dark(#166534, #86efac);
+  --success-bg: light-dark(#dcfce7, #143322);
+  --error-color: light-dark(#991b1b, #fca5a5);
+  --error-bg: light-dark(#fee2e2, #3b181a);
+  --warning-color: light-dark(#92400e, #fcd34d);
+  --warning-bg: light-dark(#fef3c7, #362a14);
+  --action-fill: linear-gradient(100deg, #3d57bd, #5240a8);
 
   /* === Typography === */
-  --heading-font: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --body-font: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --scripture-font: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --heading-font: ui-rounded, 'Nunito Variable', system-ui, sans-serif;
+  --body-font: system-ui, sans-serif;
+  --scripture-font: 'Source Serif 4 Variable', Georgia, serif;
 
   /* === Shadow System (Neutral) === */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -29,10 +38,10 @@
   --shadow-glow: 0 4px 16px -2px rgba(37, 99, 235, 0.15);
 
   /* === Shape === */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* === Motion === */
@@ -47,7 +56,7 @@
 
 body {
   font-family: var(--body-font);
-  background-color: var(--bg-color);
+  background: linear-gradient(135deg, var(--bg-subtle), var(--bg-color) 55%) fixed;
   color: var(--text-main);
   line-height: 1.6;
   margin: 0;
@@ -208,7 +217,7 @@ main.container {
   font-family: inherit;
   font-size: 1rem;
   color: var(--text-main);
-  background-color: #fff;
+  background-color: var(--elevated);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -243,7 +252,7 @@ textarea.form-control {
 }
 
 .btn-primary {
-  background-color: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   width: 100%;
   margin-top: 1rem;
@@ -268,8 +277,8 @@ textarea.form-control {
 }
 
 .btn-secondary:hover {
-  background-color: #e5e5e5;
-  border-color: #d4d4d4;
+  background-color: var(--border-color);
+  border-color: var(--text-light);
 }
 
 .btn-reset {
@@ -280,7 +289,7 @@ textarea.form-control {
 }
 
 .btn-reset:hover {
-  background-color: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
 }
 

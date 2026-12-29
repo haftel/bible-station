@@ -1,9 +1,9 @@
 <template>
   <div class="feelings-view">
     <header class="page-header">
-      <h1 class="page-title">Scripture for Every Season</h1>
+      <h1 class="page-title">Verses for Feelings</h1>
       <p class="page-subtitle">
-        Explore the Feelings Wheel to find comfort and receive encouragement directly from the word of God.
+        Choose a feeling on the wheel or search for one to find a verse.
       </p>
 
       <!-- View Controls & Search Bar -->
@@ -36,7 +36,7 @@
 
         <div class="search-box-wrapper">
           <div class="search-input-container">
-            <span class="search-icon">🔍</span>
+            <Search class="search-icon" :size="17" aria-hidden="true" />
             <input
               type="text"
               v-model="searchQuery"
@@ -50,7 +50,7 @@
               class="search-clear-btn"
               @click="searchQuery = ''"
             >
-              ✕
+              <X :size="16" aria-hidden="true" />
             </button>
           </div>
 
@@ -75,45 +75,10 @@
     </header>
 
     <main class="container wheel-main-container">
-      <!-- Active Emotion Breadcrumb -->
-      <nav class="breadcrumb-container" aria-label="Feeling navigation" v-if="activeCore">
-        <span class="breadcrumb-label">Current Branch:</span>
-        <div class="breadcrumb-trail">
-          <button
-            class="breadcrumb-chip core-chip"
-            v-if="activeCore"
-            :style="{ borderColor: activeCore.color, color: activeCore.darkColor, backgroundColor: activeCore.lightColor }"
-            @click="selectFeeling(activeCore.id)"
-          >
-            {{ activeCore.label }}
-          </button>
-          <span v-if="activeSecondary" class="breadcrumb-separator">›</span>
-          <button
-            class="breadcrumb-chip secondary-chip"
-            v-if="activeSecondary"
-            :style="{ borderColor: activeSecondary.color, color: activeSecondary.darkColor, backgroundColor: activeSecondary.lightColor }"
-            @click="selectFeeling(activeSecondary.id)"
-          >
-            {{ activeSecondary.label }}
-          </button>
-          <span v-if="activeTertiary" class="breadcrumb-separator">›</span>
-          <button
-            class="breadcrumb-chip tertiary-chip"
-            v-if="activeTertiary"
-            :style="{ borderColor: activeTertiary.color, color: activeTertiary.darkColor, backgroundColor: activeTertiary.lightColor }"
-            @click="selectFeeling(activeTertiary.id)"
-          >
-            {{ activeTertiary.label }}
-          </button>
-        </div>
-      </nav>
-
       <!-- SVG Feelings Wheel Stage -->
-      <div class="wheel-stage">
+      <div class="wheel-stage" @mouseenter="onWheelMouseEnter" @mouseleave="onWheelMouseLeave">
         <div
           :class="['wheel-svg-wrapper', `size-${wheelSize}`]"
-          @mouseenter="onWheelMouseEnter"
-          @mouseleave="onWheelMouseLeave"
         >
           <svg
             viewBox="-380 -380 760 760"
@@ -121,25 +86,14 @@
             role="img"
             aria-label="Feelings Wheel"
           >
-            <defs>
-              <filter id="hub-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(0,0,0,0.12)" />
-              </filter>
-              <filter id="slice-shadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,0.18)" />
-              </filter>
-            </defs>
-
-            <!-- Guide Rings -->
-            <circle cx="0" cy="0" r="155" fill="none" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />
-            <circle cx="0" cy="0" r="242" fill="none" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3,3" opacity="0.4" />
-            <circle cx="0" cy="0" r="356" fill="none" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3,3" opacity="0.3" />
+            <circle r="369" class="wheel-rim" />
 
             <!-- ================= RING 3: TERTIARY SLICES ================= -->
             <g class="ring-tertiary">
               <template v-for="tert in visibleTertiarySlices" :key="tert.id">
                 <g
                   class="wheel-slice slice-tertiary"
+                  :data-core="tert.coreId"
                   :class="{
                     'slice-active': selectedFeelingId === tert.id,
                     'slice-hovered': hoveredFeelingId === tert.id
@@ -150,8 +104,7 @@
                   @click="handleSliceClick(tert.id)"
                 >
                   <path
-                    :d="describeArc(248, 356, tert.startAngle, tert.endAngle, 0.6)"
-                    :fill="tert.color"
+                    :d="describeArc(248, 356, tert.startAngle, tert.endAngle, 0.35)"
                     class="slice-path"
                   />
                   <!-- Radial Label -->
@@ -174,6 +127,7 @@
               <template v-for="sec in visibleSecondarySlices" :key="sec.id">
                 <g
                   class="wheel-slice slice-secondary"
+                  :data-core="sec.coreId"
                   :class="{
                     'slice-active': selectedFeelingId === sec.id,
                     'slice-hovered': hoveredFeelingId === sec.id,
@@ -185,8 +139,7 @@
                   @click="handleSliceClick(sec.id)"
                 >
                   <path
-                    :d="describeArc(162, 242, sec.startAngle, sec.endAngle, 0.8)"
-                    :fill="sec.color"
+                    :d="describeArc(162, 242, sec.startAngle, sec.endAngle, 0.5)"
                     class="slice-path"
                   />
                   <!-- Radial Label -->
@@ -197,6 +150,7 @@
                     text-anchor="middle"
                     dominant-baseline="central"
                     class="slice-label label-secondary"
+                    :class="{ 'long-label': sec.label.length > 10 }"
                   >
                     {{ sec.label }}
                   </text>
@@ -210,6 +164,7 @@
                 v-for="core in FEELINGS_HIERARCHY"
                 :key="core.id"
                 class="wheel-slice slice-core"
+                :data-core="core.id"
                 :class="{
                   'slice-active': selectedFeelingId === core.id,
                   'slice-hovered': hoveredFeelingId === core.id,
@@ -222,7 +177,6 @@
               >
                 <path
                   :d="describeArc(80, 155, core.startAngle, core.endAngle, 1.2)"
-                  :fill="core.color"
                   class="slice-path"
                 />
                 <!-- Tangential Arc Label -->
@@ -231,6 +185,7 @@
                   text-anchor="middle"
                   dominant-baseline="central"
                   class="slice-label label-core"
+                  :class="{ 'compact-core': core.label.length > 8 }"
                 >
                   {{ core.label }}
                 </text>
@@ -245,7 +200,7 @@
               cursor="pointer"
             >
               <!-- Center Circle Backdrop -->
-              <circle cx="0" cy="0" r="74" class="hub-circle" filter="url(#hub-shadow)" />
+              <circle r="74" class="hub-circle" />
 
               <!-- Content in Center -->
               <template v-if="displayFeeling">
@@ -255,26 +210,34 @@
                 <text
                   y="6"
                   class="hub-feeling-name"
-                  :fill="displayFeeling.darkColor"
+                  :data-core="displayFeeling.coreId"
                 >
                   {{ displayFeeling.label }}
                 </text>
                 <text y="28" class="hub-action-hint">
-                  Click to view verse
+                  Click to reset
                 </text>
               </template>
               <template v-else>
-                <text y="-18" class="hub-peace-icon">🕊️</text>
-                <text y="4" class="hub-default-title">How are you</text>
-                <text y="22" class="hub-default-subtitle">feeling?</text>
+                <text class="hub-default-title">
+                  <tspan x="0" y="-5">How are you</tspan>
+                  <tspan x="0" y="17">feeling?</tspan>
+                </text>
               </template>
             </g>
           </svg>
         </div>
 
-        <!-- Wheel Hint / Instructions -->
-        <p class="wheel-hint-text">
-          <span class="hint-bullet">💡</span>
+        <nav v-if="activeCore" class="breadcrumb-container" aria-label="Feeling navigation">
+          <template v-for="item in [activeCore, activeSecondary, activeTertiary].filter(Boolean)" :key="item.id">
+            <span v-if="item.tier > 1" class="breadcrumb-separator">›</span>
+            <button class="breadcrumb-chip" :data-core="item.coreId" @click="selectFeeling(item.id)">
+              {{ item.label }}
+            </button>
+          </template>
+        </nav>
+        <p v-else class="wheel-hint-text">
+          <Lightbulb class="hint-bullet" :size="17" aria-hidden="true" />
           <strong>How it works:</strong> Select any emotion on the wheel or search above to load encouraging scripture.
         </p>
       </div>
@@ -286,7 +249,7 @@
         class="verse-display-card fade-in"
         :style="{
           borderLeftColor: selectedFeeling.color,
-          boxShadow: `0 8px 30px -4px ${selectedFeeling.lightColor}`
+          boxShadow: 'var(--shadow-md)'
         }"
       >
         <!-- Card Header with Breadcrumb Badge -->
@@ -308,7 +271,7 @@
         </div>
 
         <!-- Comforting Headline -->
-        <h2 class="verse-card-headline" :style="{ color: selectedFeeling.darkColor }">
+        <h2 class="verse-card-headline">
           God’s Word When You’re Feeling {{ selectedFeeling.label }}
         </h2>
 
@@ -318,7 +281,7 @@
         </blockquote>
 
         <!-- Citation Reference -->
-        <div class="verse-citation" :style="{ color: selectedFeeling.color }">
+        <div class="verse-citation" style="color: var(--accent-color)">
           — {{ selectedVerse.ref }}
         </div>
 
@@ -326,11 +289,11 @@
         <div class="verse-actions-bar">
           <button
             class="action-btn next-verse-btn"
-            :style="{ backgroundColor: selectedFeeling.color }"
+            style="background: var(--action-fill)"
             @click="cycleNextVerse"
             title="Cycle to the next encouraging verse for this feeling"
           >
-            ↻ Get Another Verse for '{{ selectedFeeling.label }}'
+            <RefreshCw :size="16" aria-hidden="true" /> Get Another Verse for '{{ selectedFeeling.label }}'
           </button>
 
           <button
@@ -338,7 +301,8 @@
             @click="copyVerseToClipboard"
             title="Copy verse and reference to clipboard"
           >
-            {{ copiedRecently ? '✓ Copied!' : '📋 Copy Verse' }}
+            <component :is="copiedRecently ? Check : Copy" :size="16" aria-hidden="true" />
+            {{ copiedRecently ? 'Copied!' : 'Copy Verse' }}
           </button>
 
           <router-link
@@ -352,7 +316,7 @@
             class="action-btn practice-verse-link"
             title="Practice this passage in the Scripture Memorizer tool"
           >
-            🧠 Practice in Memorizer →
+            <Brain :size="17" aria-hidden="true" /> Practice in Memorizer <ArrowRight :size="16" aria-hidden="true" />
           </router-link>
         </div>
       </section>
@@ -360,7 +324,7 @@
       <!-- Welcome Invitation Card (when no verse is yet selected) -->
       <section v-else class="verse-welcome-card fade-in">
         <div class="welcome-card-content">
-          <span class="welcome-icon">📖</span>
+          <BookOpen class="welcome-icon" :size="36" aria-hidden="true" />
           <h3 class="welcome-title">Find Encouragement from God's Word</h3>
           <p class="welcome-text">
             Select any feeling on the wheel above to see scripture to guide you through what you're experiencing today.
@@ -434,6 +398,7 @@
 </template>
 
 <script setup>
+import { ArrowRight, BookOpen, Brain, Check, Copy, Lightbulb, RefreshCw, Search, X } from '@lucide/vue'
 import { ref, computed, nextTick } from 'vue'
 import {
   FEELINGS_HIERARCHY,
@@ -604,10 +569,7 @@ const onSliceEnter = (id) => {
 
   if (node.tier === 1) {
     activeCoreId.value = node.id
-    // Don't clear secondary if it already belongs to this core
-    if (activeSecondaryId.value && FEELINGS_INDEX[activeSecondaryId.value]?.coreId !== node.id) {
-      activeSecondaryId.value = null
-    }
+    activeSecondaryId.value = null
   } else if (node.tier === 2) {
     activeCoreId.value = node.coreId
     activeSecondaryId.value = node.id
@@ -634,15 +596,12 @@ const handleSliceClick = (id) => {
 const selectFeeling = (id) => {
   if (!id || !FEELINGS_INDEX[id]) return
   const node = FEELINGS_INDEX[id]
+  hoveredFeelingId.value = null
   selectedFeelingId.value = id
   currentVerseIndex.value = 0
 
   activeCoreId.value = node.coreId
-  if (node.tier === 2) {
-    activeSecondaryId.value = node.id
-  } else if (node.tier === 3) {
-    activeSecondaryId.value = node.parentId
-  }
+  activeSecondaryId.value = node.tier === 2 ? node.id : node.parentId
 
   searchQuery.value = ''
   searchFocused.value = false
@@ -758,15 +717,15 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 
 .page-header {
   text-align: center;
-  padding: 3.5rem 1.5rem 1.75rem;
+  padding: 2.5rem 1.5rem 1.75rem;
   max-width: 840px;
   margin: 0 auto;
 }
 
 .page-title {
   font-family: var(--heading-font);
-  font-size: 2.75rem;
-  font-weight: 700;
+  font-size: 2.25rem;
+  font-weight: 800;
   color: var(--text-main);
   margin: 0 0 0.75rem;
   letter-spacing: -0.6px;
@@ -796,7 +755,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  background: #f0f0f0;
+  background: var(--bg-subtle);
   padding: 3px 6px 3px 10px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
@@ -856,7 +815,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .search-icon {
-  font-size: 0.9rem;
+  flex-shrink: 0;
   margin-right: 0.5rem;
   opacity: 0.6;
 }
@@ -905,7 +864,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--bg-subtle);
   cursor: pointer;
   transition: background var(--transition-fast);
 }
@@ -944,7 +903,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 
 .item-tier-badge {
   font-size: 0.72rem;
-  background: #f0f0f0;
+  background: var(--bg-subtle);
   color: var(--text-light);
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-full);
@@ -966,20 +925,9 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
   box-shadow: var(--shadow-xs);
 }
 
-.breadcrumb-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-light);
-}
-
-.breadcrumb-trail {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
 .breadcrumb-chip {
+  background: color-mix(in srgb, var(--tone) 20%, var(--card-bg));
+  color: var(--text-main);
   border: 1px solid transparent;
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);
@@ -1082,67 +1030,84 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
   overflow: visible;
 }
 
-/* Slice Animations & Styles */
+/* Muted category colors are strongest at the center. */
+[data-core="happy"] { --tone: #bc792c; }
+[data-core="sad"] { --tone: #517ed5; }
+[data-core="disgusted"] { --tone: #31977c; }
+[data-core="angry"] { --tone: #d45a70; }
+[data-core="fearful"] { --tone: #9066c9; }
+[data-core="bad"] { --tone: #677e9b; }
+[data-core="surprised"] { --tone: #239cae; }
+
+.wheel-rim {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  filter: drop-shadow(0 6px 10px #10173b12);
+}
+
 .wheel-slice {
   cursor: pointer;
-  transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
 .slice-path {
-  stroke: #ffffff;
-  stroke-width: 1.5;
-  transition: fill 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+  fill: light-dark(color-mix(in srgb, var(--tone) 17%, white), color-mix(in srgb, var(--tone) 24%, #1b2030));
+  stroke-linejoin: round;
+  transition: fill .16s, stroke .16s;
+}
+
+.slice-secondary .slice-path {
+  fill: light-dark(color-mix(in srgb, var(--tone) 34%, white), color-mix(in srgb, var(--tone) 42%, #1b2030));
+}
+
+.slice-core .slice-path {
+  fill: color-mix(in srgb, var(--tone) 74%, #19233c);
+}
+
+.branch-highlight .slice-path,
+.slice-hovered .slice-path,
+.slice-active .slice-path {
+  stroke: light-dark(var(--tone), color-mix(in srgb, var(--tone) 50%, white));
+  stroke-width: 2;
 }
 
 .slice-hovered .slice-path,
 .slice-active .slice-path {
-  filter: brightness(1.1) drop-shadow(0 2px 6px rgba(0,0,0,0.2));
-  stroke: #ffffff;
-  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--tone) 66%, #19233c);
 }
 
 .slice-label {
   font-family: var(--heading-font);
   pointer-events: none;
-  font-weight: 600;
-  fill: #ffffff;
-  paint-order: stroke fill;
-  stroke: rgba(0, 0, 0, 0.6);
-  stroke-width: 2.2px;
-  stroke-linejoin: round;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-  transition: font-size 0.2s ease, filter 0.2s ease;
+  font-weight: 700;
+  fill: var(--text-main);
   text-rendering: optimizeLegibility;
 }
 
+.label-core, .slice-hovered .slice-label, .slice-active .slice-label {
+  fill: white;
+}
+
 .label-core {
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.compact-core {
+  font-size: 13px;
 }
 
 .label-secondary {
   font-size: 12px;
-  font-weight: 600;
   letter-spacing: -0.1px;
 }
 
+.long-label {
+  font-size: 10.5px;
+}
+
 .label-tertiary {
-  font-size: 10.6px;
-  font-weight: 600;
-  letter-spacing: -0.15px;
-}
-
-/* Interactive hover magnification */
-.slice-hovered .slice-label,
-.slice-active .slice-label {
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
-  font-weight: 700;
-}
-
-.slice-hovered .label-tertiary,
-.slice-active .label-tertiary {
   font-size: 12px;
+  letter-spacing: -0.15px;
 }
 
 /* Center Hub Styling */
@@ -1155,28 +1120,15 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .hub-circle {
-  fill: #ffffff;
-  stroke: #e5e5e5;
+  fill: var(--card-bg);
+  stroke: var(--border-color);
   stroke-width: 2;
-}
-
-.hub-peace-icon {
-  font-size: 20px;
-  text-anchor: middle;
 }
 
 .hub-default-title {
   font-family: var(--heading-font);
-  font-size: 12.5px;
-  font-weight: 700;
-  fill: var(--text-main);
-  text-anchor: middle;
-}
-
-.hub-default-subtitle {
-  font-family: var(--heading-font);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
   fill: var(--text-main);
   text-anchor: middle;
 }
@@ -1191,6 +1143,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .hub-feeling-name {
+  fill: color-mix(in srgb, var(--tone) 50%, var(--text-main));
   font-family: var(--heading-font);
   font-size: 15px;
   font-weight: 800;
@@ -1216,6 +1169,8 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .hint-bullet {
+  color: var(--accent-color);
+  vertical-align: middle;
   margin-right: 0.35rem;
 }
 
@@ -1244,9 +1199,9 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .welcome-icon {
-  font-size: 2.25rem;
+  color: var(--accent-color);
   display: block;
-  margin-bottom: 0.75rem;
+  margin: 0 auto 0.75rem;
 }
 
 .welcome-title {
@@ -1331,6 +1286,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 
 .action-btn {
   display: inline-flex;
+  gap: 0.45rem;
   align-items: center;
   justify-content: center;
   padding: 0.7rem 1.35rem;
@@ -1362,19 +1318,19 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .copy-verse-btn:hover {
-  background: #eaeaea;
+  background: var(--bg-subtle);
   transform: translateY(-1px);
 }
 
 .practice-verse-link {
-  background: #ffffff;
+  background: var(--card-bg);
   border-color: var(--border-color);
   color: var(--accent-color);
 }
 
 .practice-verse-link:hover {
   border-color: var(--accent-color);
-  background: #f8fafc;
+  background: var(--bg-color);
   transform: translateY(-1px);
 }
 
@@ -1452,7 +1408,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
   gap: 0.6rem;
   margin-bottom: 1.2rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--bg-subtle);
 }
 
 .core-indicator-badge {
@@ -1522,8 +1478,8 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .tertiary-tag-btn {
-  background: #f4f4f5;
-  border: 1px solid #e4e4e7;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
   color: var(--text-main);
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-full);
@@ -1539,7 +1495,7 @@ const getTangentialTransform = (startAngle, endAngle, innerR, outerR) => {
 }
 
 .tertiary-tag-btn.btn-selected {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #ffffff;
   border-color: var(--accent-color);
 }

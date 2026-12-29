@@ -102,7 +102,7 @@ const handleDismiss = () => emit('dismiss')
   position: relative;
   width: 100%;
   max-width: 500px;
-  background: var(--bg-color, #fafafa);
+  background: var(--bg-color);
   border: 1px solid var(--border-color, rgba(44, 44, 44, 0.12));
   border-radius: 18px;
   padding: 1.75rem 1.65rem 1.25rem;
@@ -160,7 +160,7 @@ const handleDismiss = () => emit('dismiss')
   width: 100%;
   text-align: left;
   padding: 0.9rem 1rem;
-  background: var(--card-bg, #fff);
+  background: var(--card-bg);
   border: 1px solid var(--border-color, rgba(44, 44, 44, 0.1));
   border-radius: 13px;
   cursor: pointer;

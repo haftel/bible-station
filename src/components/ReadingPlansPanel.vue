@@ -515,7 +515,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-create-btn {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -526,7 +526,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-active-card {
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid rgba(44, 44, 44, 0.1);
   border-radius: 16px;
   padding: 1.5rem;
@@ -589,13 +589,13 @@ const handleCatchUp = (planId) => {
 
 .rp-progress-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
 
 .rp-progress-fill.is-complete {
-  background: var(--secondary-color);
+  background: #107565;
 }
 
 .rp-active-actions {
@@ -619,7 +619,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-catchup-btn:hover {
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
 }
 
@@ -628,7 +628,7 @@ const handleCatchUp = (planId) => {
   border-radius: 999px;
   border: 1px solid rgba(160, 73, 73, 0.35);
   background: transparent;
-  color: #a04949;
+  color: var(--error-color);
   font-weight: 600;
   font-size: 0.82rem;
   cursor: pointer;
@@ -636,7 +636,7 @@ const handleCatchUp = (planId) => {
 
 .rp-active-delete-btn:hover {
   background: rgba(160, 73, 73, 0.08);
-  border-color: #a04949;
+  border-color: var(--error-color);
 }
 
 .rp-modal-backdrop {
@@ -714,7 +714,7 @@ const handleCatchUp = (planId) => {
   height: 34px;
   border-radius: 999px;
   border: 1px solid rgba(44, 44, 44, 0.16);
-  background: #fff;
+  background: var(--card-bg);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -769,7 +769,7 @@ const handleCatchUp = (planId) => {
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
   border: 1px solid var(--accent-color);
-  background: #fff;
+  background: var(--card-bg);
   color: var(--accent-color);
   font-weight: 600;
   font-size: 0.82rem;
@@ -777,7 +777,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-mark-day-btn.done {
-  background: var(--secondary-color);
+  background: #107565;
   border-color: var(--secondary-color);
   color: #fff;
 }
@@ -792,7 +792,7 @@ const handleCatchUp = (planId) => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid rgba(44, 44, 44, 0.08);
   border-radius: 10px;
   padding: 0.65rem 0.85rem;
@@ -807,7 +807,7 @@ const handleCatchUp = (planId) => {
   height: 26px;
   border-radius: 999px;
   border: 2px solid rgba(44, 44, 44, 0.25);
-  background: #fff;
+  background: var(--card-bg);
   color: #fff;
   font-size: 0.85rem;
   display: flex;
@@ -818,7 +818,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-check-btn.checked {
-  background: var(--secondary-color);
+  background: #107565;
   border-color: var(--secondary-color);
 }
 
@@ -922,7 +922,7 @@ const handleCatchUp = (planId) => {
   padding: 0.28rem 0.65rem;
   border-radius: 6px;
   border: none;
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   font-size: 0.8rem;
   cursor: pointer;
@@ -934,7 +934,7 @@ const handleCatchUp = (planId) => {
   overflow-y: auto;
   border: 1px solid rgba(44, 44, 44, 0.08);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card-bg);
 }
 
 .rp-schedule-row {
@@ -946,7 +946,7 @@ const handleCatchUp = (planId) => {
   padding: 0.55rem 0.85rem;
   border: none;
   border-bottom: 1px solid rgba(44, 44, 44, 0.06);
-  background: #fff;
+  background: var(--card-bg);
   text-align: left;
   cursor: pointer;
 }
@@ -1019,7 +1019,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-saved-card {
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid rgba(44, 44, 44, 0.1);
   border-radius: 12px;
   padding: 1rem;
@@ -1051,7 +1051,7 @@ const handleCatchUp = (planId) => {
 .rp-delete-btn {
   background: none;
   border: none;
-  color: #a04949;
+  color: var(--error-color);
   font-size: 0.78rem;
   cursor: pointer;
   align-self: flex-start;
@@ -1066,13 +1066,13 @@ const handleCatchUp = (planId) => {
 
 .rp-mini-fill {
   height: 100%;
-  background: var(--accent-color);
+  background: var(--action-fill);
 }
 
 .rp-switch-btn {
   align-self: flex-start;
   border: 1px solid var(--accent-color);
-  background: #fff;
+  background: var(--card-bg);
   color: var(--accent-color);
   border-radius: 999px;
   padding: 0.3rem 0.75rem;
@@ -1101,7 +1101,7 @@ const handleCatchUp = (planId) => {
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
   border: 1px solid rgba(44, 44, 44, 0.14);
-  background: #fff;
+  background: var(--card-bg);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-light);
@@ -1109,7 +1109,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-duration-tab.active {
-  background: var(--accent-color);
+  background: var(--action-fill);
   border-color: var(--accent-color);
   color: #fff;
 }
@@ -1121,7 +1121,7 @@ const handleCatchUp = (planId) => {
 }
 
 .rp-premade-card {
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid rgba(44, 44, 44, 0.1);
   border-radius: 14px;
   padding: 1.25rem;
@@ -1168,7 +1168,7 @@ const handleCatchUp = (planId) => {
   padding: 0.55rem 1rem;
   border-radius: 999px;
   border: none;
-  background: var(--accent-color);
+  background: var(--action-fill);
   color: #fff;
   font-weight: 600;
   font-size: 0.86rem;
