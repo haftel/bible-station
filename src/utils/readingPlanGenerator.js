@@ -134,19 +134,22 @@ export function distributeEvenly(items, numDays) {
   return result
 }
 
-export function generateTraditionalDays(numDays) {
+export function generateTraditionalDays(numDays, chapters = null) {
+  const source = Array.isArray(chapters) ? sortChapters(chapters, 'canonical') : getCanonicalChapters()
   const otItems = []
   const ntItems = []
   const wisdomItems = []
-  for (const book of ALL_BOOKS) {
+  for (const item of source) {
+    const book = BOOK_BY_ID[item.bookId]
+    if (!book) continue
     if (book.testament === 'OT') {
       if (book.id === 'PSA' || book.id === 'PRO') {
-        for (let c = 1; c <= book.chapters; c++) wisdomItems.push({ bookId: book.id, chapter: c })
+        wisdomItems.push(item)
       } else {
-        for (let c = 1; c <= book.chapters; c++) otItems.push({ bookId: book.id, chapter: c })
+        otItems.push(item)
       }
     } else {
-      for (let c = 1; c <= book.chapters; c++) ntItems.push({ bookId: book.id, chapter: c })
+      ntItems.push(item)
     }
   }
   const otDays = distributeEvenly(otItems, numDays)
