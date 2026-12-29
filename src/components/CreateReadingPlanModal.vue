@@ -36,12 +36,15 @@
 
           <div class="rp-field">
             <label class="rp-label">Reading Order</label>
-            <div class="rp-segmented">
+            <div class="rp-segmented rp-segmented-3">
               <button type="button" :class="{ active: autoOrder === 'canonical' }" @click="autoOrder = 'canonical'">
                 In Order (Bible)
               </button>
               <button type="button" :class="{ active: autoOrder === 'chronological' }" @click="autoOrder = 'chronological'">
                 Chronological
+              </button>
+              <button type="button" :class="{ active: autoOrder === 'traditional' }" @click="autoOrder = 'traditional'">
+                Traditional
               </button>
             </div>
           </div>
@@ -174,7 +177,7 @@
             <div class="rp-pace-main">{{ customPaceText }}</div>
             <div class="rp-pace-meta">
               {{ customSelectedChapters.length }} chapters across {{ clampedCustomDays }} days
-              • ~{{ customAvgWords.toLocaleString() }} words/day (~{{ customEstMinutes }} min/day)
+              • ~{{ customEstMinutes }} min/day
             </div>
           </div>
           <div v-else class="rp-empty-note">
@@ -206,6 +209,7 @@ import {
   chapterKey,
   estimateReadingMinutes,
   formatAverageChaptersText,
+  generateTraditionalDays,
   getCanonicalChapters,
   getChapterWeight,
   getChronologicalChapters,
@@ -259,7 +263,11 @@ const autoEstMinutes = computed(() => estimateReadingMinutes(autoAvgWords.value)
 
 const autoDefaultTitle = computed(() => {
   const src = autoSource.value === 'unread' ? 'Unread Chapters' : 'Full Bible'
-  const ord = autoOrder.value === 'chronological' ? 'Chronological' : 'In Order'
+  const ord = autoOrder.value === 'chronological'
+    ? 'Chronological'
+    : autoOrder.value === 'traditional'
+      ? 'Traditional'
+      : 'In Order'
   return `${src} in ${clampedAutoDays.value} Days (${ord})`
 })
 
@@ -327,11 +335,16 @@ const canCreate = computed(() => {
 const handleCreate = () => {
   if (!canCreate.value) return
   if (mode.value === 'auto') {
-    const days = balancePartition(autoChapters.value, clampedAutoDays.value)
-      .map(list => list.map(x => chapterKey(x.bookId, x.chapter)))
+    const rawDays = autoOrder.value === 'traditional'
+      ? generateTraditionalDays(clampedAutoDays.value, autoChapters.value)
+      : balancePartition(autoChapters.value, clampedAutoDays.value)
+    const days = rawDays.map(list => list.map(x => chapterKey(x.bookId, x.chapter)))
+    const description = autoOrder.value === 'traditional'
+      ? `${autoPaceText.value} • OT, NT, and Psalms/Proverbs`
+      : `${autoPaceText.value} • Balanced by chapter length`
     emit('create', {
       title: autoTitle.value.trim() || autoDefaultTitle.value,
-      description: `${autoPaceText.value} • Balanced by chapter length`,
+      description,
       type: 'auto',
       order: autoOrder.value,
       days,
@@ -473,6 +486,10 @@ const handleCreate = () => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.45rem;
+}
+
+.rp-segmented.rp-segmented-3 {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .rp-segmented button {

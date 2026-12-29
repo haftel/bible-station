@@ -33,6 +33,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, a filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, `Uncompleted Books`, plus search), quick **"Start fresh"** or **"Sign in to sync"** onboarding options alongside initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.
   - **Dynamic-Width Translation Selector**: Switch between 13 Bible translations with a selector pill that automatically adjusts its width to display the full selected translation name.
   - **Cross-Device Sync (Supabase)**: Instant local storage persistence with optional Supabase account sync across computers and phones, automatically pulling updates on load and when returning to the tab or app.
+  - **Reading Plans**: Pre-made (365/180/60-day In Order, Chronological, and Traditional), **Automatic** (Unread or Full Bible in **In Order**, **Chronological**, or **Traditional** order with zero repeats and no already-read chapters), and **Custom** book-subset plans with length-balanced daily schedules, estimated reading time, delete confirmation, catch-up tools, and Supabase sync.
 
 ---
 
