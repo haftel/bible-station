@@ -134,7 +134,65 @@ export function distributeEvenly(items, numDays) {
   return result
 }
 
+/**
+ * Distribute a group of chapters across numDays by repeatedly selecting the
+ * day(s) with the lowest current word count. Ties are spread evenly across the
+ * tied days. Working word counts increment by the group's average chapter word
+ * count so a lower-word day may be picked multiple times before a heavy day.
+ * Selected slots are then sorted chronologically and assigned in chapter order.
+ * Finally, actualWordCounts is updated using the real weights of assigned chapters.
+ */
+function distributeGroupByWordCount(items, numDays, actualWordCounts) {
+  const result = Array.from({ length: numDays }, () => [])
+  const m = items.length
+  if (m === 0 || numDays <= 0) return result
+
+  const totalWords = items.reduce((sum, x) => sum + getChapterWeight(x.bookId, x.chapter), 0)
+  const avgWordCount = totalWords / m
+  const workingCounts = actualWordCounts.slice()
+  const slots = []
+  let remaining = m
+  const eps = 1e-6
+
+  while (remaining > 0) {
+    let minWords = Infinity
+    for (let d = 0; d < numDays; d++) {
+      if (workingCounts[d] < minWords) minWords = workingCounts[d]
+    }
+    const tied = []
+    for (let d = 0; d < numDays; d++) {
+      if (Math.abs(workingCounts[d] - minWords) < eps) tied.push(d)
+    }
+
+    if (tied.length <= remaining) {
+      for (const d of tied) {
+        slots.push(d)
+        workingCounts[d] += avgWordCount
+      }
+      remaining -= tied.length
+    } else {
+      for (let i = 0; i < remaining; i++) {
+        const pick = Math.min(tied.length - 1, Math.floor(((i + 0.5) * tied.length) / remaining))
+        const d = tied[pick]
+        slots.push(d)
+        workingCounts[d] += avgWordCount
+      }
+      remaining = 0
+    }
+  }
+
+  slots.sort((a, b) => a - b)
+  for (let i = 0; i < m; i++) {
+    const d = slots[i]
+    const item = items[i]
+    result[d].push(item)
+    actualWordCounts[d] += getChapterWeight(item.bookId, item.chapter)
+  }
+  return result
+}
+
 export function generateTraditionalDays(numDays, chapters = null) {
+  if (numDays <= 0) return []
   const source = Array.isArray(chapters) ? sortChapters(chapters, 'canonical') : getCanonicalChapters()
   const otItems = []
   const ntItems = []
@@ -152,9 +210,14 @@ export function generateTraditionalDays(numDays, chapters = null) {
       ntItems.push(item)
     }
   }
-  const otDays = distributeEvenly(otItems, numDays)
-  const ntDays = distributeEvenly(ntItems, numDays)
-  const wisdomDays = distributeEvenly(wisdomItems, numDays)
+
+  // Assign in order: 1. Psalms & Proverbs, 2. Old Testament, 3. New Testament
+  const actualWordCounts = Array(numDays).fill(0)
+  const wisdomDays = distributeGroupByWordCount(wisdomItems, numDays, actualWordCounts)
+  const otDays = distributeGroupByWordCount(otItems, numDays, actualWordCounts)
+  const ntDays = distributeGroupByWordCount(ntItems, numDays, actualWordCounts)
+
+  // Display order within each day: OT, NT, Psalms/Proverbs
   return Array.from({ length: numDays }, (_, i) => [
     ...(otDays[i] || []),
     ...(ntDays[i] || []),
