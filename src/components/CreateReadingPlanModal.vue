@@ -90,7 +90,7 @@
             <div class="rp-pace-main">{{ autoPaceText }}</div>
             <div class="rp-pace-meta">
               {{ autoChapters.length.toLocaleString() }} chapters across {{ clampedAutoDays }} days
-              • ~{{ autoAvgWords.toLocaleString() }} words/day (~{{ autoEstMinutes }} min/day)
+              • ~{{ autoEstMinutes }} min/day
             </div>
           </div>
           <div v-else class="rp-empty-note">

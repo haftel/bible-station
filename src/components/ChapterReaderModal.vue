@@ -173,10 +173,11 @@
 
         <!-- Full Chapter Reader -->
         <div v-else-if="readerMode === 'chapter'" class="ttb-full-chapter-stage">
-          <div class="ttb-full-chapter-scroll">
+          <div ref="fullScrollEl" class="ttb-full-chapter-scroll" @scroll.passive="onFullChapterScroll">
             <div
               v-for="v in verses"
               :key="v.verse"
+              :data-verse="v.verse"
               class="ttb-full-verse-row"
               :class="{ 'is-bookmarked': isBookmarked(v.verse) }"
             >
@@ -220,7 +221,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { fetchChapterVerses, TRANSLATIONS } from '@/utils/bibleApi'
 
 const props = defineProps({
@@ -243,6 +244,45 @@ const verses = ref([])
 const verseIndex = ref(0)
 const isLoading = ref(false)
 const errorMsg = ref('')
+const fullScrollEl = ref(null)
+// Verse number to restore after a reload of the same chapter (e.g. translation change)
+let resumeVerseNum = null
+let scrollRaf = null
+
+// Full Chapter: track the top-most visible verse so switching to Verse-by-Verse keeps position
+const onFullChapterScroll = () => {
+  if (scrollRaf) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = null
+    const container = fullScrollEl.value
+    if (!container) return
+    const containerTop = container.getBoundingClientRect().top
+    const rows = container.querySelectorAll('.ttb-full-verse-row')
+    for (let i = 0; i < rows.length; i++) {
+      const rect = rows[i].getBoundingClientRect()
+      // First row whose bottom is below the container's top edge (with a small tolerance)
+      if (rect.bottom - containerTop > 8) {
+        verseIndex.value = i
+        return
+      }
+    }
+  })
+}
+
+// Full Chapter: scroll so the current verse sits at the top of the scroll area
+const scrollFullChapterToCurrentVerse = async () => {
+  await nextTick()
+  const container = fullScrollEl.value
+  if (!container) return
+  if (verseIndex.value <= 0) {
+    container.scrollTop = 0
+    return
+  }
+  const row = container.querySelectorAll('.ttb-full-verse-row')[verseIndex.value]
+  if (!row) return
+  const offset = row.getBoundingClientRect().top - container.getBoundingClientRect().top
+  container.scrollTop += offset - 8
+}
 
 const translationLabel = computed(() => {
   const found = TRANSLATIONS.find(t => t.id === props.translationId)
@@ -278,12 +318,17 @@ const loadChapter = async () => {
   try {
     const result = await fetchChapterVerses(props.book.id, props.chapter, props.translationId)
     verses.value = result.verses
-    const targetIdx = result.verses.findIndex(v => v.verse === props.initialVerse)
+    const wantedVerse = resumeVerseNum ?? props.initialVerse
+    resumeVerseNum = null
+    const targetIdx = result.verses.findIndex(v => v.verse === wantedVerse)
     verseIndex.value = targetIdx >= 0 ? targetIdx : 0
   } catch (err) {
     errorMsg.value = err.message || 'Could not load chapter text.'
   } finally {
     isLoading.value = false
+  }
+  if (props.readerMode === 'chapter' && stage.value === 'reading') {
+    scrollFullChapterToCurrentVerse()
   }
 }
 
@@ -338,7 +383,17 @@ const onKeyDown = (e) => {
 
 watch(
   () => [props.book.id, props.chapter, props.translationId],
-  () => {
+  (newVal, oldVal) => {
+    const sameChapter = oldVal && newVal[0] === oldVal[0] && newVal[1] === oldVal[1]
+    if (sameChapter) {
+      // Translation change only: keep the reader on the same verse
+      resumeVerseNum = currentVerseObj.value?.verse ?? null
+      const wasReading = stage.value === 'reading'
+      verses.value = []
+      if (wasReading) loadChapter()
+      return
+    }
+    resumeVerseNum = null
     stage.value = 'guide'
     verses.value = []
     verseIndex.value = 0
@@ -346,6 +401,23 @@ watch(
   },
   { immediate: true }
 )
+
+// Switching modes keeps the same verse: Verse-by-Verse already reads verseIndex,
+// Full Chapter needs to scroll that verse into view.
+watch(
+  () => props.readerMode,
+  (mode) => {
+    if (mode === 'chapter' && stage.value === 'reading') {
+      scrollFullChapterToCurrentVerse()
+    }
+  }
+)
+
+watch(stage, (s) => {
+  if (s === 'reading' && props.readerMode === 'chapter' && verses.value.length) {
+    scrollFullChapterToCurrentVerse()
+  }
+})
 
 let previousBodyOverflow = ''
 
