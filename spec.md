@@ -89,12 +89,12 @@ graph TD
 - **Favicons**: `public/Light.png` (default/light) and `public/Dark.png` (`prefers-color-scheme: dark`).
 - **Navigation Links** (with Lucide icons):
   1. `Home` (`/`)
-  2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
-  3. `Reading` (`/throughthebible`)
-  4. `Search` (`/search`)
-  5. `Journey` (`/journey`, shown in the navbar only when signed in)
-  6. `Community` (`/community`, shown in the navbar only when signed in)
-  7. `Feelings` (`/verses-for-feelings`)
+  2. `Reading` (`/throughthebible`)
+  3. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
+  4. `Community` (`/community`)
+  5. `Search` (`/search`)
+  6. `Journey` (`/journey`, shown in the navbar only when signed in)
+- **Unlisted Routes**: `/devotionals`, `/verses-for-feelings`, and `/memory/mobile` are not listed in the global navigation bar or Home page cards, while remaining live and accessible directly by URL.
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
@@ -113,9 +113,9 @@ graph TD
   - Full-width hero card with deterministic procedural SVG landscape backdrop (`src/components/VerseLandscape.vue`).
   - Cycles through 5 featured NIV verses with Previous/Next buttons, live-region updates (`aria-live="polite"`), and a Copy button with clipboard confirmation feedback.
 - **Tools Grid** (3-column responsive layout on desktop, stacked horizontal rows on mobile):
-  - Card 1: **Scripture Memory** (`Brain` icon, `/memory`).
-  - Card 2: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
-  - Card 3: **Verses for Feelings** (`Heart` icon, `/verses-for-feelings`).
+  - Card 1: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
+  - Card 2: **Scripture Memory** (`Brain` icon, `/memory`).
+  - Card 3: **Community** (`Users` icon, `/community`).
 
 ### 4.2 Devotionals View (`/devotionals` -> `src/views/DevotionalsView.vue`)
 - **Navigation Visibility**: Unlisted from `Navbar.vue` and `HomeView.vue`, while remaining live and accessible directly at `/devotionals`.

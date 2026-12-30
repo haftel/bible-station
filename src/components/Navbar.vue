@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted } from 'vue'
-import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Search, Settings, Sun, TrendingUp, Users } from '@lucide/vue'
+import { BookOpen, BookOpenText, Brain, House, Monitor, Moon, Search, Settings, Sun, TrendingUp, Users } from '@lucide/vue'
 import { useMemorySync } from '@/composables/useMemorySync'
 import { useSettings } from '@/composables/useSettings'
 
@@ -14,15 +14,14 @@ onMounted(() => {
 const links = computed(() => {
   const base = [
     ['/', 'Home', House],
-    ['/memory', 'Memory', Brain],
     ['/throughthebible', 'Reading', BookOpenText],
+    ['/memory', 'Memory', Brain],
+    ['/community', 'Community', Users],
     ['/search', 'Search', Search],
   ]
   if (user.value) {
     base.push(['/journey', 'Journey', TrendingUp])
-    base.push(['/community', 'Community', Users])
   }
-  base.push(['/verses-for-feelings', 'Feelings', Heart])
   return base
 })
 const modes = [['light', Sun], ['system', Monitor], ['dark', Moon]]

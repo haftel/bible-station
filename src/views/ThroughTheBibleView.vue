@@ -161,6 +161,7 @@
           :toggle-plan-day="togglePlanDay"
           :mark-chapter-read="markChapterRead"
           :selected-day-override="selectedPlanDay"
+          @open-missed-options="(info) => (missedReadingInfo = info)"
           @open-chapter="({ book, chapter, planContext }) => openChapter(book, chapter, 1, planContext)"
         />
 

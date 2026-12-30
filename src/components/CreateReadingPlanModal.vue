@@ -184,6 +184,32 @@
             Choose one or more books above to build a custom plan (no need to include the whole Bible).
           </div>
         </template>
+
+        <!-- Shared Group Plan Option -->
+        <div class="rp-shared-box">
+          <label class="rp-shared-toggle">
+            <input
+              v-model="createAsShared"
+              type="checkbox"
+              :disabled="!isSignedIn"
+            />
+            <span>Create as a shared group plan (invite family or friends with a 6-character code)</span>
+          </label>
+          <p v-if="!isSignedIn" class="rp-hint" style="margin: 0.35rem 0 0;">
+            Sign in to create a shared group plan.
+          </p>
+          <div v-else-if="createAsShared" class="rp-field" style="margin-top: 0.65rem;">
+            <label for="shared-group-name" class="rp-label">Group Name</label>
+            <input
+              id="shared-group-name"
+              v-model="sharedGroupName"
+              type="text"
+              maxlength="80"
+              class="rp-input"
+              placeholder="e.g., Smith Family Plan (defaults to plan name)"
+            />
+          </div>
+        </div>
       </div>
 
       <div class="rp-modal-footer">
@@ -202,8 +228,9 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { ALL_BOOKS } from '@/utils/bibleApi'
+import { useCommunity } from '@/composables/useCommunity'
 import {
   balancePartition,
   chapterKey,
@@ -226,6 +253,10 @@ const emit = defineEmits(['close', 'create'])
 
 const mode = ref('auto')
 const startDate = ref(getTodayDateString())
+const { isSignedIn, initAuth } = useCommunity()
+const createAsShared = ref(false)
+const sharedGroupName = ref('')
+onMounted(() => { initAuth() })
 
 // Automatic state
 const autoSource = ref('unread')
@@ -342,13 +373,17 @@ const handleCreate = () => {
     const description = autoOrder.value === 'traditional'
       ? `${autoPaceText.value} • OT, NT, and Psalms/Proverbs`
       : `${autoPaceText.value} • Balanced by chapter length`
+    const planTitle = autoTitle.value.trim() || autoDefaultTitle.value
     emit('create', {
-      title: autoTitle.value.trim() || autoDefaultTitle.value,
+      title: planTitle,
       description,
       type: 'auto',
       order: autoOrder.value,
       days,
-      startDate: startDate.value
+      startDate: startDate.value,
+      sharedGroup: createAsShared.value && isSignedIn.value
+        ? { name: sharedGroupName.value.trim() || planTitle }
+        : null
     })
   } else {
     const days = balancePartition(customSelectedChapters.value, clampedCustomDays.value)
@@ -356,13 +391,17 @@ const handleCreate = () => {
     const fallbackTitle = customBooks.value.length === 1
       ? `${ALL_BOOKS.find(b => b.id === customBooks.value[0])?.name || 'Custom'} Study`
       : `Custom Plan (${clampedCustomDays.value} Days)`
+    const planTitle = customTitle.value.trim() || fallbackTitle
     emit('create', {
-      title: customTitle.value.trim() || fallbackTitle,
+      title: planTitle,
       description: `${customPaceText.value} • ${customOrder.value === 'chronological' ? 'Chronological' : 'Bible order'}`,
       type: 'custom',
       order: customOrder.value,
       days,
-      startDate: startDate.value
+      startDate: startDate.value,
+      sharedGroup: createAsShared.value && isSignedIn.value
+        ? { name: sharedGroupName.value.trim() || planTitle }
+        : null
     })
   }
 }
@@ -692,5 +731,28 @@ const handleCreate = () => {
   .rp-row-2 {
     grid-template-columns: 1fr;
   }
+}
+.rp-shared-box {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+}
+
+.rp-shared-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.rp-shared-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-color);
 }
 </style>

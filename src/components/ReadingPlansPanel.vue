@@ -40,12 +40,25 @@
 
       <div class="rp-active-actions">
         <button
+          v-if="missedReadingInfo"
+          type="button"
+          class="rp-missed-options-btn"
+          @click="$emit('open-missed-options', missedReadingInfo)"
+        >
+          Missed Reading Options ({{ missedReadingInfo.missedChapterCount }} unread)
+        </button>
+        <button
           type="button"
           class="rp-active-delete-btn"
           @click="promptDeletePlan(activePlan)"
         >
           Delete Plan
         </button>
+      </div>
+
+      <div v-if="sharedGroupBanner" class="rp-shared-banner">
+        <span>Shared group created! Invite code: <strong>{{ sharedGroupBanner.invite_code }}</strong></span>
+        <router-link to="/community" class="rp-shared-link">Open Community →</router-link>
       </div>
 
       <!-- Day Spotlight -->
@@ -295,12 +308,14 @@ import {
   formatDaySummary,
   getChapterWeight,
   getDayWordCount,
+  getMissedReadingInfo,
   getPlanDayDate,
   getPlanDays,
   getSuggestedDayNumber,
   parseChapterKey
 } from '@/utils/readingPlanGenerator'
 import CreateReadingPlanModal from '@/components/CreateReadingPlanModal.vue'
+import { useCommunity } from '@/composables/useCommunity'
 
 const props = defineProps({
   plans: { type: Array, default: () => [] },
@@ -319,7 +334,7 @@ const props = defineProps({
   selectedDayOverride: { type: Number, default: null }
 })
 
-const emit = defineEmits(['open-chapter'])
+const emit = defineEmits(['open-chapter', 'open-missed-options'])
 
 const BOOK_BY_ID = Object.fromEntries(ALL_BOOKS.map(b => [b.id, b]))
 const DURATION_TABS = [
@@ -335,6 +350,12 @@ const showSchedule = ref(false)
 const scheduleLimit = ref(60)
 const jumpDayInput = ref(1)
 const planToDelete = ref(null)
+const sharedGroupBanner = ref(null)
+const { createGroup: createCommunityGroup } = useCommunity()
+
+const missedReadingInfo = computed(() =>
+  props.activePlan ? getMissedReadingInfo(props.activePlan) : null
+)
 
 const filteredPremadePlans = computed(() =>
   PREMADE_PLANS.filter(p => p.durationKey === selectedDuration.value)
@@ -462,9 +483,29 @@ const handleStartPremade = (presetId) => {
   props.startPremadePlan(presetId)
 }
 
-const handleCreatePlan = (payload) => {
-  props.createPlan(payload)
+const handleCreatePlan = async (payload) => {
+  const { sharedGroup, ...planPayload } = payload
+  props.createPlan(planPayload)
   showCreateModal.value = false
+  if (sharedGroup) {
+    try {
+      const created = await createCommunityGroup({
+        name: sharedGroup.name || planPayload.title,
+        kind: 'reading',
+        plan: {
+          title: planPayload.title,
+          totalDays: planPayload.days.length,
+          startDate: planPayload.startDate,
+          days: planPayload.days
+        }
+      })
+      if (created?.invite_code) {
+        sharedGroupBanner.value = created
+      }
+    } catch (err) {
+      console.error('Could not create shared reading group:', err)
+    }
+  }
 }
 
 const promptDeletePlan = (plan) => {
@@ -1173,5 +1214,35 @@ const handleCatchUp = (planId) => {
   font-weight: 600;
   font-size: 0.86rem;
   cursor: pointer;
+}
+.rp-missed-options-btn {
+  border: 1px solid var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: var(--accent-color);
+  border-radius: var(--radius-full);
+  padding: 0.42rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rp-shared-banner {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  color: var(--success-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+.rp-shared-link {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
 }
 </style>
