@@ -111,7 +111,7 @@ graph TD
 
 ### 4.1 Home View (`/` -> `src/views/HomeView.vue`)
 - **Featured Scripture Card**:
-  - Full-width hero card with deterministic procedural SVG landscape backdrop (`src/components/VerseLandscape.vue`).
+  - Full-width hero card with deterministic procedural SVG landscape backdrop (`src/components/VerseLandscape.vue`, mirrored identically on iOS `StationLandscape` and Android `Modifier.stationLandscape()`), adapting its sky, sun/crescent moon, stars, clouds, birds, mountain ridges, lake ripples, and pine banks to real local time of day (Sunrise 5–8am, Daytime 9am–4pm, Sunset 5–7pm, Night/Moon 8pm–4am).
   - Cycles through 5 featured NIV verses with Previous/Next buttons, live-region updates (`aria-live="polite"`), and a Copy button with clipboard confirmation feedback.
 - **Tools Grid** (3-column responsive layout on desktop, stacked horizontal rows on mobile):
   - Card 1: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
@@ -481,7 +481,7 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 - Displays a **Parallels** pill on the Chapter Guide (Summary & Historical Context) screen whenever the active chapter belongs to a parallel group (hidden during regular reading views), opening a side-by-side (desktop) or stacked (mobile) comparison with direct chapter navigation.
 
 ### 12.3 Study & Reflection Questions (`public/data/study-questions/<BOOK>.json`)
-- 4 contextual study/reflection questions for every one of the 1,189 Bible chapters, **off by default** (`settings.showStudyQuestions = false`) and enabled in Settings.
+- 3 hand-crafted, chapter-specific discussion and reflection questions for every one of the 1,189 Bible chapters (3,567 questions total), **off by default** (`settings.showStudyQuestions = false`) and enabled in Settings.
 - Rendered at the end of each chapter in the reader with a direct **Journal Answers** action opening the Chapter Reflection editor.
 
 ---
@@ -498,4 +498,4 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 - **Shared Verse Collections**: Bundle selected Saved Verses into a shareable 6-character code; anyone signed in can preview and import individual verses or the full collection.
 
 ### 13.3 Deduplicated Mastered Verse Counting
-- `countMasteredVerses` deduplicates individual verse keys (`BOOKID:chapter:verse`) across all mastered passages (e.g., `Psalm 1:1-4` + `Psalm 1:2` counts as **4** unique verses, not 5).
+- `countMasteredVerses` deduplicates individual verse keys (`BOOKID:chapter:verse`) across all mastered passages (e.g., `Psalm 1:1-4` + `Psalm 1:2` counts as **4** unique verses, not 5) and expands full-chapter references using exact 1,189-chapter verse counts (`src/data/chapterVerseCounts.js`, `chapter_verse_counts.json` on iOS/Android — e.g., `1 John 1` expands to all **10** verses and deduplicates with `1 John 1:9`).
