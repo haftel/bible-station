@@ -3,6 +3,46 @@
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --bg-color: #f4ecd8;
+  --bg-subtle: #eae0c8;
+  --text-main: #3b2f23;
+  --text-light: #73614f;
+  --border-color: #ded2b7;
+  --card-bg: #fbf6ea;
+  --elevated: #fdf9f0;
+}
+:root[data-theme="oled"] {
+  color-scheme: dark;
+  --bg-color: #000000;
+  --bg-subtle: #0d0d10;
+  --text-main: #f4f5f8;
+  --text-light: #a0a6b8;
+  --border-color: #24242b;
+  --card-bg: #0c0c0f;
+  --elevated: #141418;
+}
+:root[data-accent="teal"] {
+  --accent-color: light-dark(#0f766e, #5eead4);
+  --action-fill: linear-gradient(100deg, #0f766e, #0d9488);
+}
+:root[data-accent="sage"] {
+  --accent-color: light-dark(#4d7c5b, #86efac);
+  --action-fill: linear-gradient(100deg, #3f6d4d, #568566);
+}
+:root[data-accent="rose"] {
+  --accent-color: light-dark(#be123c, #fda4af);
+  --action-fill: linear-gradient(100deg, #be123c, #e11d48);
+}
+:root[data-accent="amber"] {
+  --accent-color: light-dark(#b45309, #fcd34d);
+  --action-fill: linear-gradient(100deg, #b45309, #d97706);
+}
+:root[data-accent="slate"] {
+  --accent-color: light-dark(#475569, #cbd5e1);
+  --action-fill: linear-gradient(100deg, #334155, #475569);
+}
 :root {
   color-scheme: light dark;
   --bg-color: light-dark(#f3f5fa, #10131d);

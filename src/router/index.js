@@ -65,6 +65,36 @@ const routes = [
     redirect: { path: '/throughthebible', query: { tab: 'plans' } }
   },
   {
+    path: '/journey',
+    name: 'Journey',
+    component: () => import('@/views/JourneyView.vue'),
+    meta: { title: 'Your Journey - Bible Station' }
+  },
+  {
+    path: '/notes',
+    name: 'StudyBible',
+    component: () => import('@/views/StudyBibleView.vue'),
+    meta: { title: 'My Study Bible - Bible Station' }
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: () => import('@/views/SettingsView.vue'),
+    meta: { title: 'Settings - Bible Station' }
+  },
+  {
+    path: '/search',
+    name: 'Search',
+    component: () => import('@/views/SearchView.vue'),
+    meta: { title: 'Bible Search - Bible Station' }
+  },
+  {
+    path: '/community',
+    name: 'Community',
+    component: () => import('@/views/CommunityView.vue'),
+    meta: { title: 'Community - Bible Station' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

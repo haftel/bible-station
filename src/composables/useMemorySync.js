@@ -1,5 +1,15 @@
 import { ref, computed } from 'vue'
 import { supabase, isSupabaseConfigured } from '@/utils/supabaseClient'
+import {
+  scheduleReview,
+  deriveStatusFromSrs,
+  getDueVerses,
+  getNextDueDate,
+  estimatedReviewMinutes,
+  normalizeStatus,
+  defaultSrs
+} from '@/utils/srs'
+import { useActivity } from '@/composables/useActivity'
 
 const STORAGE_KEY = 'bible_station_memory_v1'
 
@@ -25,7 +35,10 @@ const loadLocal = () => {
     if (!raw) return
     const parsed = JSON.parse(raw)
     if (Array.isArray(parsed.savedVerses)) {
-      savedVerses.value = parsed.savedVerses
+      savedVerses.value = parsed.savedVerses.map((v) => ({
+        ...v,
+        status: normalizeStatus(v.status)
+      }))
     }
     if (parsed.updatedAt) {
       updatedAt.value = parsed.updatedAt
@@ -108,7 +121,9 @@ const pullFromSupabase = async () => {
 
     if (remoteTime >= localTime || savedVerses.value.length === 0) {
       suppressNextSync = true
-      savedVerses.value = Array.isArray(data.saved_verses) ? data.saved_verses : []
+      savedVerses.value = Array.isArray(data.saved_verses)
+        ? data.saved_verses.map((v) => ({ ...v, status: normalizeStatus(v.status) }))
+        : []
       updatedAt.value = data.updated_at || new Date().toISOString()
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()))
@@ -129,6 +144,7 @@ const pullFromSupabase = async () => {
 
 export function useMemorySync() {
   loadLocal()
+  const { recordMemoryReview } = useActivity()
 
   const initSync = async () => {
     if (!supabase) return
@@ -218,6 +234,7 @@ export function useMemorySync() {
       modesCompleted: [],
       reviewCount: 0,
       lastReviewedAt: null,
+      srs: defaultSrs(new Date(now)),
       createdAt: now,
       updatedAt: now
     }
@@ -233,16 +250,43 @@ export function useMemorySync() {
   }
 
   const updateVerseStatus = (id, status) => {
-    if (!['learning', 'reviewing', 'mastered'].includes(status)) return
+    if (!['learning', 'maintaining', 'reviewing', 'mastered'].includes(status)) return
+    const normalized = normalizeStatus(status)
     const now = new Date().toISOString()
     savedVerses.value = savedVerses.value.map((v) =>
-      v.id === id ? { ...v, status, updatedAt: now } : v
+      v.id === id ? { ...v, status: normalized, updatedAt: now } : v
     )
     scheduleSync()
   }
 
+  const reviewVerse = (id, rating) => {
+    const nowDate = new Date()
+    const now = nowDate.toISOString()
+    let updatedVerse = null
+    savedVerses.value = savedVerses.value.map((v) => {
+      if (v.id !== id) return v
+      const nextSrs = scheduleReview(v.srs, rating, nowDate)
+      const nextStatus = deriveStatusFromSrs(nextSrs)
+      updatedVerse = {
+        ...v,
+        srs: nextSrs,
+        status: nextStatus,
+        reviewCount: (v.reviewCount || 0) + 1,
+        lastReviewedAt: now,
+        updatedAt: now
+      }
+      return updatedVerse
+    })
+    if (updatedVerse) {
+      recordMemoryReview(nowDate)
+      scheduleSync()
+    }
+    return updatedVerse
+  }
+
   const markVerseReviewed = (id) => {
-    const now = new Date().toISOString()
+    const nowDate = new Date()
+    const now = nowDate.toISOString()
     savedVerses.value = savedVerses.value.map((v) =>
       v.id === id
         ? {
@@ -253,13 +297,45 @@ export function useMemorySync() {
           }
         : v
     )
+    recordMemoryReview(nowDate)
+    scheduleSync()
+  }
+
+  const recordWeakWord = (verseParams, word) => {
+    const clean = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+    if (!clean) return
+    const match = findMatchingVerse(verseParams)
+    if (!match) return
+    const now = new Date().toISOString()
+    const nextWeak = { ...(match.weakWords || {}) }
+    nextWeak[clean] = (Number(nextWeak[clean]) || 0) + 1
+    savedVerses.value = savedVerses.value.map((v) =>
+      v.id === match.id ? { ...v, weakWords: nextWeak, updatedAt: now } : v
+    )
+    scheduleSync()
+  }
+
+  const recordWeakWordMastered = (verseParams, word) => {
+    const clean = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+    if (!clean) return
+    const match = findMatchingVerse(verseParams)
+    if (!match || !match.weakWords || !match.weakWords[clean]) return
+    const now = new Date().toISOString()
+    const nextWeak = { ...(match.weakWords || {}) }
+    const nextCount = (Number(nextWeak[clean]) || 0) - 1
+    if (nextCount <= 0) delete nextWeak[clean]
+    else nextWeak[clean] = nextCount
+    savedVerses.value = savedVerses.value.map((v) =>
+      v.id === match.id ? { ...v, weakWords: nextWeak, updatedAt: now } : v
+    )
     scheduleSync()
   }
 
   const recordModeCompleted = (verseParams, modeId) => {
     const match = findMatchingVerse(verseParams)
     if (!match) return
-    const now = new Date().toISOString()
+    const nowDate = new Date()
+    const now = nowDate.toISOString()
     const existingModes = Array.isArray(match.modesCompleted) ? match.modesCompleted : []
     const nextModes = existingModes.includes(modeId) ? existingModes : [...existingModes, modeId]
 
@@ -274,22 +350,33 @@ export function useMemorySync() {
           }
         : v
     )
+    recordMemoryReview(nowDate)
     scheduleSync()
   }
 
   const savedCounts = computed(() => {
-    const counts = { all: savedVerses.value.length, learning: 0, reviewing: 0, mastered: 0 }
+    const counts = { all: savedVerses.value.length, learning: 0, maintaining: 0, reviewing: 0, mastered: 0 }
     for (const v of savedVerses.value) {
-      if (v.status === 'mastered') counts.mastered++
-      else if (v.status === 'reviewing') counts.reviewing++
-      else counts.learning++
+      const s = normalizeStatus(v.status)
+      if (s === 'mastered') counts.mastered++
+      else if (s === 'maintaining') {
+        counts.maintaining++
+        counts.reviewing++
+      } else counts.learning++
     }
     return counts
   })
 
+  const dueVerses = computed(() => getDueVerses(savedVerses.value))
+  const estimatedDueMinutes = computed(() => estimatedReviewMinutes(dueVerses.value))
+  const nextDueDate = computed(() => getNextDueDate(savedVerses.value))
+
   return {
     savedVerses,
     savedCounts,
+    dueVerses,
+    estimatedDueMinutes,
+    nextDueDate,
     user,
     syncStatus,
     syncError,
@@ -304,7 +391,10 @@ export function useMemorySync() {
     saveVerse,
     removeSavedVerse,
     updateVerseStatus,
+    reviewVerse,
     markVerseReviewed,
+    recordWeakWord,
+    recordWeakWordMastered,
     recordModeCompleted
   }
 }

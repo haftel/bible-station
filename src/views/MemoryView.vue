@@ -7,6 +7,9 @@
         <router-link to="/memory/mobile" class="mem-action-pill">
           <Smartphone :size="16"/>Mobile view
         </router-link>
+        <button type="button" class="mem-action-pill" @click="showChapterModal = true">
+          <span>Chapter Mode</span>
+        </button>
         <button type="button" class="mem-action-pill" @click="showSavedDrawer = true">
           <Bookmark :size="16"/>
           <span>Saved Verses</span>
@@ -20,6 +23,15 @@
     </header>
 
     <main class="container">
+      <!-- Smart Scripture Review (Today's Review) -->
+      <TodaysReviewCard
+        :due-verses="dueVerses"
+        :estimated-minutes="estimatedDueMinutes"
+        :next-due-date="nextDueDate"
+        :total-saved="savedVerses.length"
+        @start-review="openReviewSession"
+      />
+
       <!-- Configuration Card -->
       <div class="post">
         <!-- Input Mode Selector -->
@@ -261,7 +273,7 @@
               @change="updateVerseStatus(activeSavedVerse.id, $event.target.value)"
             >
               <option value="learning">Learning</option>
-              <option value="reviewing">Reviewing</option>
+              <option value="maintaining">Maintaining</option>
               <option value="mastered">Mastered</option>
             </select>
             <button
@@ -578,8 +590,33 @@
             </button>
           </div>
         </div>
+
+        <!-- 7. Weak Words Mode -->
+        <div v-show="currentTab === 'weak-words'" class="tab-content">
+          <WeakWordsMode
+            :text="currentVerse"
+            :weak-words="activeSavedVerse?.weakWords || {}"
+            @missed="(w) => recordWeakWord(currentVerseMatchParams, w)"
+            @mastered="(w) => recordWeakWordMastered(currentVerseMatchParams, w)"
+            @complete="() => recordModeCompleted(currentVerseMatchParams, 'weak-words')"
+          />
+        </div>
       </div>
     </main>
+
+    <ChapterMemorizerModal
+      v-if="showChapterModal"
+      :initial-translation="selectedTranslation"
+      @close="showChapterModal = false"
+      @practice="handlePracticeChapterStage"
+    />
+
+    <ReviewSessionModal
+      v-if="showReviewModal"
+      :verses="reviewSessionVerses"
+      @close="showReviewModal = false"
+      @rate="reviewVerse"
+    />
 
     <SavedVersesDrawer
       v-if="showSavedDrawer"
@@ -614,9 +651,14 @@ import { Bookmark, Smartphone } from '@lucide/vue'
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { generateWordOptions, cleanBollsVerseText } from '@/composables/useScriptureMemory'
+import { splitScriptureWords } from '@/utils/srs'
 import { useMemorySync } from '@/composables/useMemorySync'
 import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
+import TodaysReviewCard from '@/components/TodaysReviewCard.vue'
+import ReviewSessionModal from '@/components/ReviewSessionModal.vue'
+import WeakWordsMode from '@/components/WeakWordsMode.vue'
+import ChapterMemorizerModal from '@/components/ChapterMemorizerModal.vue'
 
 const route = useRoute()
 
@@ -757,7 +799,8 @@ const tabs = [
   { id: 'word-choice', label: 'Word Choice' },
   { id: 'first-letter', label: 'First Letter' },
   { id: 'type', label: 'Type Full' },
-  { id: 'type-first', label: 'Type First Letters' }
+  { id: 'type-first', label: 'Type First Letters' },
+  { id: 'weak-words', label: 'Weak Words' }
 ]
 const currentTab = ref('vanish')
 
@@ -1074,7 +1117,7 @@ const vanishWords = ref([])
 
 const initVanish = (percent) => {
   vanishPercent.value = percent
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   const totalWords = rawWords.length
   const numHide = Math.floor(totalWords * percent)
 
@@ -1104,7 +1147,7 @@ const initFill = (percent) => {
   fillFeedback.value = ''
   fillIsSuccess.value = false
 
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   const totalWords = rawWords.length
   const numHide = Math.floor(totalWords * percent)
 
@@ -1185,7 +1228,7 @@ const wordChoiceCompleted = computed(() => {
 })
 
 const initWordChoice = () => {
-  const words = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+  const words = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
   wordChoiceCurrentIndex.value = 0
   wordChoiceSlots.value = words.map((word, idx) => {
     const options = generateWordOptions(word, words, idx)
@@ -1234,7 +1277,7 @@ const setWordChoiceIndex = (idx) => {
 const firstLetterWords = ref([])
 
 const initFirstLetter = () => {
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   firstLetterWords.value = rawWords.map((word) => {
     let firstFound = false
     let masked = ''
@@ -1476,7 +1519,7 @@ const getFirstAlpha = (word) => {
 
 const initTypeFirst = () => {
   typeFirstCurrentIndex.value = 0
-  const rawWords = currentVerse.value.split(/\s+/).filter((w) => w.length > 0)
+  const rawWords = splitScriptureWords(currentVerse.value)
   typeFirstWordStates.value = rawWords.map((word) => ({
     word,
     status: 'pending',
@@ -1588,6 +1631,9 @@ const revealCurrentWord = () => {
 const {
   savedVerses,
   savedCounts,
+  dueVerses,
+  estimatedDueMinutes,
+  nextDueDate,
   user,
   syncStatus,
   syncError,
@@ -1601,12 +1647,32 @@ const {
   saveVerse,
   removeSavedVerse,
   updateVerseStatus,
+  reviewVerse,
   markVerseReviewed,
+  recordWeakWord,
+  recordWeakWordMastered,
   recordModeCompleted
 } = useMemorySync()
 
 const showSavedDrawer = ref(false)
 const showSyncModal = ref(false)
+const showReviewModal = ref(false)
+const showChapterModal = ref(false)
+const reviewSessionVerses = ref([])
+
+const handlePracticeChapterStage = ({ reference, translationId }) => {
+  showChapterModal.value = false
+  inputMode.value = 'translation'
+  referenceInput.value = reference
+  selectedTranslation.value = translationId
+  fetchVerse()
+}
+
+const openReviewSession = () => {
+  if (dueVerses.value.length === 0) return
+  reviewSessionVerses.value = [...dueVerses.value]
+  showReviewModal.value = true
+}
 
 const syncDotClass = computed(() => {
   if (!isSupabaseConfigured) return 'dot-local'

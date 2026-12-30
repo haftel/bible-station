@@ -1,4 +1,5 @@
 import { ref, computed, nextTick } from 'vue'
+import { splitScriptureWords } from '@/utils/srs'
 import {
   TRANSLATIONS,
   ALL_BOOKS,
@@ -460,7 +461,7 @@ export function useScriptureMemory() {
 
   const initVanish = (percent) => {
     vanishPercent.value = percent
-    const rawWords = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+    const rawWords = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
     const totalWords = rawWords.length
     const numHide = Math.floor(totalWords * percent)
 
@@ -490,7 +491,7 @@ export function useScriptureMemory() {
     fillFeedback.value = ''
     fillIsSuccess.value = false
 
-    const rawWords = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+    const rawWords = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
     const totalWords = rawWords.length
     const numHide = Math.floor(totalWords * percent)
 
@@ -571,7 +572,7 @@ export function useScriptureMemory() {
   })
 
   const initWordChoice = () => {
-    const words = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+    const words = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
     wordChoiceCurrentIndex.value = 0
     wordChoiceSlots.value = words.map((word, idx) => {
       const options = generateWordOptions(word, words, idx)
@@ -621,7 +622,7 @@ export function useScriptureMemory() {
   const firstLetterWords = ref([])
 
   const initFirstLetter = () => {
-    const rawWords = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+    const rawWords = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
     firstLetterWords.value = rawWords.map((word) => {
       let firstFound = false
       let masked = ''
@@ -839,7 +840,7 @@ export function useScriptureMemory() {
 
   const initTypeFirst = () => {
     typeFirstCurrentIndex.value = 0
-    const rawWords = currentVerse.value ? currentVerse.value.split(/\s+/).filter((w) => w.length > 0) : []
+    const rawWords = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
     typeFirstWordStates.value = rawWords.map((word) => ({
       word,
       status: 'pending',

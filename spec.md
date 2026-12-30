@@ -89,9 +89,13 @@ graph TD
 - **Favicons**: `public/Light.png` (default/light) and `public/Dark.png` (`prefers-color-scheme: dark`).
 - **Navigation Links** (with Lucide icons):
   1. `Home` (`/`)
-  2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
-  3. `Reading` (`/throughthebible`)
-  4. `Feelings` (`/verses-for-feelings`)
+  2. `Bible` dropdown containing:
+     - `Read` (`/throughthebible`)
+     - `Memorize` (`/memory`, also highlighted when on `/memory/mobile`)
+     - `Search` (`/search`)
+  3. `Community` (`/community`)
+  4. `Journey` (`/journey`, shown in the navbar only when signed in)
+- **Unlisted Routes**: `/devotionals`, `/verses-for-feelings`, and `/memory/mobile` are not listed in the global navigation bar or Home page cards, while remaining live and accessible directly by URL.
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
@@ -110,9 +114,9 @@ graph TD
   - Full-width hero card with deterministic procedural SVG landscape backdrop (`src/components/VerseLandscape.vue`).
   - Cycles through 5 featured NIV verses with Previous/Next buttons, live-region updates (`aria-live="polite"`), and a Copy button with clipboard confirmation feedback.
 - **Tools Grid** (3-column responsive layout on desktop, stacked horizontal rows on mobile):
-  - Card 1: **Scripture Memory** (`Brain` icon, `/memory`).
-  - Card 2: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
-  - Card 3: **Verses for Feelings** (`Heart` icon, `/verses-for-feelings`).
+  - Card 1: **Through the Bible** (`BookOpenText` icon, `/throughthebible`).
+  - Card 2: **Scripture Memory** (`Brain` icon, `/memory`).
+  - Card 3: **Community** (`Users` icon, `/community`).
 
 ### 4.2 Devotionals View (`/devotionals` -> `src/views/DevotionalsView.vue`)
 - **Navigation Visibility**: Unlisted from `Navbar.vue` and `HomeView.vue`, while remaining live and accessible directly at `/devotionals`.
@@ -148,7 +152,11 @@ graph TD
 - **Header**: Title "Scripture Memorizer", subtitle, mobile link, and top action pills for **Saved Verses** (`SavedVersesDrawer.vue` with saved count badge) and **Cross-Device Sync** (`SyncAccountModal.vue` with live sync status indicator).
 - **Saved Verses & Progress Sync (`src/composables/useMemorySync.js`)**:
   - Save any loaded translation verse or custom passage with **+ Save Verse** in the dashboard header.
-  - Tracks per-verse memorization status (`learning`, `reviewing`, `mastered`), completed interactive modes (`fill`, `word-choice`, `type`, `type-first`), `reviewCount`, and `lastReviewedAt`.
+  - Tracks per-verse memorization status (`learning`, `maintaining`, `mastered` — legacy `reviewing` values normalize to `maintaining`), completed interactive modes (`fill`, `word-choice`, `type`, `type-first`), `reviewCount`, `lastReviewedAt`, and optional SM-2 spaced repetition state (`srs`: `{ dueAt, intervalDays, ease, reps, lapses, lastRating, history }`).
+  - **Smart Scripture Review (`src/utils/srs.js`, `TodaysReviewCard.vue`, `ReviewSessionModal.vue`)**:
+    - Automatically schedules saved verses using an SM-2 / Anki-style algorithm with 4 ratings: **Again** (10m, re-queued in session), **Hard**, **Good**, **Easy**.
+    - Automatically derives status from review interval (`<7d` Learning, `7–29d` Maintaining, `≥30d` with `≥3` reps Mastered), while still allowing manual status overrides.
+    - Displays a **Today's Review** card with due verse count, estimated review minutes, due list, and **Start Review** modal. On iOS and Android, users can also enable an optional daily review reminder notification in Settings.
   - Persists immediately to `localStorage` (`bible_station_memory_v1`) and syncs automatically to Supabase (`scripture_memory_progress` table with RLS in `supabase/schema.sql`) when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured and the user is signed in.
   - `SavedVersesDrawer.vue` allows filtering by status (`All`, `Learning`, `Reviewing`, `Mastered`), loading any saved verse into practice, marking reviews, updating status, and removing verses.
 - **Configuration Card**:
@@ -295,7 +303,7 @@ graph TD
   - Appears on first visit (`!onboarded`), featuring a top quick-actions banner with **"Just starting? Start fresh"** (one-click zero-progress start) and **"Sign in to sync"** (opens `SyncAccountModal.vue` and automatically closes onboarding if the signed-in account is already onboarded), plus the 2-step form for past read-throughs and checking off books or individual chapters.
 - **Chapter Guide & Dual-Mode Reader (`src/components/ChapterReaderModal.vue`)**:
   - **Pre-Reading Digest**: Displays the chapter's curated **Summary** and **Historical Context** (covering all 66 books and 1,189 chapters, lazy-loaded from `public/data/chapter-guides/<BOOK_ID>.json`) before reading.
-  - **Reader Mode Toggle**: Allows switching anytime between **Verse-by-Verse** (one verse per page, bottom chapter progress bar, Previous/Next arrow buttons, Left/Right arrow key navigation) and **Full Chapter** (scrollable full-chapter view).
+  - **Reader Mode Toggle**: Allows switching anytime between **Verse-by-Verse** (one verse per page, bottom chapter progress bar, Previous/Next arrow buttons, Left/Right arrow key navigation) and **Full Chapter** (scrollable full-chapter view). **Position is preserved across mode switches (Web, iOS & Android)**: the reader keeps a single current verse — Verse-by-Verse sets it from the displayed verse, Full Chapter sets it from the top-most visible verse while scrolling — and switching modes opens the other view on that same verse (Full Chapter scrolls it to the top). Changing translation mid-chapter also keeps the current verse; opening a different chapter starts at verse 1 (or the requested resume verse).
   - **Bookmarking**: Users can bookmark/unbookmark any verse in either mode and manage saved verses in `src/components/BookmarksDrawer.vue`.
 - **Completion Celebration Pop-up**:
   - Triggered when all 1,189 chapters (66 books) are completed, displaying *"Congratulations! You have completed your read-through of the Bible!"*, *"Times read: [N]"*, and a **"Read Again"** button that increments `readThroughCount` and resets current progress.
@@ -358,7 +366,7 @@ All 9 plans cover every one of the 1,189 Bible chapters exactly once with zero r
   - **Traditional (OT + NT + Psalms/Proverbs)**: Three independent tracks (`OT` excluding Psalms/Proverbs, `NT`, and `PSA + PRO`) evenly distributed across the plan days with no repeated chapters.
 
 ### 6.3 Automatic & Custom Plan Builders
-- **Automatic Plan**: Reads either **all unread chapters** (from Through the Bible progress) or the **full Bible**, ordered **In Order**, **Chronological**, or **Traditional**, over a user-chosen number of days. Displays a live pace preview before creation (e.g., `"About 5 chapters each day"`) alongside estimated daily word count and reading time.
+- **Automatic Plan**: Reads either **all unread chapters** (from Through the Bible progress) or the **full Bible**, ordered **In Order**, **Chronological**, or **Traditional**, over a user-chosen number of days. Displays a live pace preview before creation (e.g., `"About 5 chapters each day"`) alongside the total chapter count, days, and estimated reading minutes per day (no words/day figure is shown).
 - **Traditional Distribution Algorithm (Premade & Automatic)**:
   1. Splits the candidate chapter pool (canonical order, excluding already-read chapters for `Unread Chapters`) into three tracks and assigns them sequentially in order: **Psalms & Proverbs (`PSA` + `PRO`)**, then **Old Testament** (excluding `PSA` + `PRO`), then **New Testament**.
   2. For each group (`M` chapters across `D` days), selects `M` day slots by picking days with the lowest current word count first, spreading tied days evenly (e.g., 10 chapters across 20 tied days → every other day), and incrementing each selected day's working word count by the group's **average words per chapter** (allowing a lighter day to be picked multiple times before a heavy day).
@@ -385,3 +393,109 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 - `active_plan_id text default null`
 - `updated_at timestamptz not null default now()`
 - Local storage keys: `bible_station_plans_v1` (`localStorage` on web, `UserDefaults` on iOS, `SharedPreferences` on Android).
+
+---
+
+## 7. Spiritual Progress Insights ("Your Journey") & Streaks
+
+### 7.1 Activity Log & Streak Algorithm
+- Local storage key: `bible_station_activity_v1` (`{ activity: { "YYYY-MM-DD": { chapters, reviews } }, totalMemoryReviews, updatedAt }`).
+- Supabase table `public.user_activity_progress` (in `supabase/schema.sql`) with RLS policies scoped to `auth.uid() = user_id`. Sync merges per-day using `max(local, remote)` so multi-device usage never loses active days.
+- **Streak Rules**: Any day with `≥1` chapter read **or** `≥1` memory review counts as active. Includes **1 automatic grace day per ISO week (Mon–Sun)** that bridges a single missed day without incrementing the streak count. Tracks both `currentStreak` and `longestStreak` with encouraging, guilt-free copy.
+
+### 7.2 Your Journey Screen (`/journey` -> `src/views/JourneyView.vue`, iOS `JourneyView.swift`, Android `JourneyScreen.kt`)
+- Headline cards: **Day Streak** (with flame icon and best streak), **Chapters Read** (lifetime across read-throughs), and **Verses Mastered** (counting individual verses inside mastered ranges, e.g., `Psalm 23:1-6` = 6 verses).
+- **Bible Completion** progress bar (`%`), **Books Completed** (`X / 66`), **Read Throughs**, **Memory Reviews**, and a calm 14-day rhythm strip.
+
+---
+
+## 8. Read-to-Memorize, Personal Study Bible & Translation Comparison
+
+### 8.1 Multi-Select Verse Actions (`ChapterReaderModal.vue`, iOS `ChapterReaderView.swift`, Android `ChapterReaderScreen.kt`)
+- In **Full Chapter** mode, tapping verses selects one or multiple verses and opens a floating action bar; in **Verse-by-Verse** mode, a compact action strip operates on the current verse.
+- **Actions**: **Copy**, **Bookmark**, **Highlight** (5 colors: yellow, green, blue, pink, purple), **Memorize** (opens the selected passage directly in Memorize while preserving the current reader translation), **Share**, **Add Note**, and **Compare Translations**.
+
+### 8.2 Highlights, Verse Notes & Chapter Reflections ("My Study Bible")
+- Local storage key: `bible_station_study_v1`. Supabase table `public.study_notes_progress` (`highlights`, `notes`, `reflections`, `tags`, `updated_at`) with RLS policies and per-item `updatedAt` merge using `deleted: true` tombstones.
+- Highlights render across all translations in both reader modes. Verse notes and chapter reflections support custom tags.
+- **My Study Bible** (`/notes` -> `StudyBibleView.vue`, iOS `StudyBibleView.swift`, Android `StudyBibleScreen.kt`) provides full-text search and filters by type, highlight color, tag, and book, with one-tap deep linking back into the chapter reader.
+
+### 8.3 Translation Comparison (`CompareTranslationsModal.vue`, `src/utils/textDiff.js`)
+- Vertically stacks the selected passage across chosen translations (defaults to NIV, ESV, KJV, NLT, NASB, CSB; toggleable across all 13).
+- Uses word-level LCS diffing (`diffVerseWords`) to optionally highlight wording differences against a chosen base translation, with per-translation **Copy** and **Memorize** actions.
+
+---
+
+## 9. Today Dashboard (iOS & Android Only), Personalization & Reading History
+
+### 9.1 Today Dashboard (Native Mobile Only)
+- First tab (`Today`) on iOS (`TodayView.swift`) and Android (`TodayScreen.kt`), omitted from the website.
+- Displays time-of-day greeting (with optional display name), formatted date, streak badge (linking to Your Journey), **Today's Reading** card from the active reading plan (or last-read fallback), **Scripture Memory** card with due count and **Start Review**, quick actions (**Memorize** / **Read Chapter**), and **Recently Read** strip.
+
+### 9.2 Personalization & Reading Settings (`/settings` -> `SettingsView.vue`, iOS & Android `SyncAndSettingsSheet`)
+- Local key: `bible_station_settings_v1`. Synced to Supabase `public.profiles` (`user_id`, `display_name`, `settings jsonb`, `updated_at`) with RLS.
+- **Themes**: `System`, `Light`, `Dark`, **Sepia** (`#f4ecd8`), and **OLED Black** (`#000000`).
+- **Accent Colors**: 6 presets (`indigo`, `teal`, `sage`, `rose`, `amber`, `slate`).
+- **Reader Typography**: Font family (`Serif` / `Sans`), 5 font sizes (`1..5`), and 3 line spacings (`compact`, `normal`, `relaxed`).
+- **Pre-Reading Guide Toggle**: `autoShowChapterGuide` (default `true`); turning it off jumps straight into Scripture text while keeping the `Context` button accessible.
+
+### 9.3 Reading History
+- Stores the last 30 visited chapters (`readingHistory` inside `profiles.settings`, merged across devices by newest `visitedAt`) and displays a **Recently Read** strip in Read Through the Bible (and Today on mobile).
+
+---
+
+## 10. Bible-Wide Search (`/search` -> `SearchView.vue`, iOS `SearchView.swift`, Android `SearchScreen.kt`)
+
+- Full-text keyword and exact-phrase search (`src/utils/bibleSearch.js`, `BibleSearchService.swift`, `BibleSearchService.kt`) with ranking (exact phrase > tight word proximity > canonical order) and highlighted snippet terms.
+- **Filters**: Old/New Testament, specific book, exact phrase (or `"quoted"` queries), translation (all 13: NIV 2011/1984 offline everywhere; downloaded translations offline on iOS/Android; other translations online via bolls.life `/v2/find/`), and **Saved Verses Only** (searches Saved Memory Verses, Bookmarks, and Highlights).
+- **Result Actions**: **Read** (jumps to chapter & verse), **Memorize** (preserves translation), **Copy**, and **Compare Translations**.
+
+---
+
+## 11. Recite from Memory (iOS & Android Only), Chapter Memorization & Weak Words
+
+### 11.1 Recite from Memory — 6th Mode (Native Mobile Only)
+- Uses native speech recognition (`SFSpeechRecognizer` + `AVAudioEngine` on iOS with mic/speech Info.plist descriptions; `SpeechRecognizer` + `RECORD_AUDIO` on Android).
+- Word-level Levenshtein alignment tolerant of common homophones and fillers; renders wrong words as ~~said~~ **expected**, displays accuracy % and word counts, and records accuracy history (`SavedVerse.reciteHistory`).
+- Practices one verse at a time (multi-verse passages and chapters step verse-by-verse with Previous/Next controls), with hide/show passage, reveal next word, and graceful error/permission fallbacks. Recite misses are intentionally excluded from `SavedVerse.weakWords`.
+
+### 11.2 Chapter Memorization (`ChapterMemorizerModal.vue`, iOS `ChapterMemorizeSheet.swift`, Android `ChapterMemorizeSheet.kt`)
+- Progressive cumulative learning: pick any book, chapter, and translation, then advance through Stage 1 (v. 1) → Stage 2 (vv. 1–2) → … → full chapter, launching any stage directly into the practice modes.
+
+### 11.3 Practice Weak Words (`WeakWordsMode.vue`, iOS `WeakWordsModeView.swift`, Android `WeakWordsModeView.kt`)
+- Tracks per-word miss counts from non-Recite practice modes in `SavedVerse.weakWords` (synced inside `scripture_memory_progress.saved_verses`) and blanks out the words missed most often, decrementing counts as the user masters them.
+- **Em-Dash / En-Dash Tokenization**: Words joined by em-dashes (`—`) or en-dashes (`–`) (e.g. `touched—this` in 1 John 1:1) are split into two separate word tokens across all Scripture Memory modes.
+- **Daily Review Eligibility**: Only `maintaining` and `mastered` verses are scheduled in Today's Review (`learning` verses are excluded until ready for spaced review).
+- **Create Account Form**: Includes optional display name, email validation, password visibility toggle, minimum 8-character strength checks, and required confirm-password matching.
+
+---
+
+## 12. Study Resources (Cross-References, Parallel Passages & Study Questions)
+
+### 12.1 Cross-References (`CrossRefsModal.vue`, `public/data/cross-refs/<BOOK>.json`)
+- Powered by the public-domain OpenBible.info dataset (153,313 links across 29,238 verses in all 66 books, bundled offline on iOS & Android and lazy-loaded per book on Web).
+- Accessible from the reader verse action bar (**Cross-Refs**), displaying live verse text previews in the active translation with one-tap navigation.
+
+### 12.2 Parallel Passages (`ParallelPassagesModal.vue`, `src/data/parallelPassages.js`)
+- 46 curated parallel account groups spanning the four Gospels, 1–2 Samuel / 1–2 Kings ↔ 1–2 Chronicles, Ten Commandments, Psalm 18 ↔ 2 Samuel 22, and prophetic parallels.
+- Displays a **Parallels** pill on the Chapter Guide (Summary & Historical Context) screen whenever the active chapter belongs to a parallel group (hidden during regular reading views), opening a side-by-side (desktop) or stacked (mobile) comparison with direct chapter navigation.
+
+### 12.3 Study & Reflection Questions (`public/data/study-questions/<BOOK>.json`)
+- 4 contextual study/reflection questions for every one of the 1,189 Bible chapters, **off by default** (`settings.showStudyQuestions = false`) and enabled in Settings.
+- Rendered at the end of each chapter in the reader with a direct **Journal Answers** action opening the Chapter Reflection editor.
+
+---
+
+## 13. Community Features (`/community` -> `CommunityView.vue`, iOS `CommunityView.swift`, Android `CommunityScreen.kt`)
+
+### 13.1 Supabase Schema (`supabase/community.sql` & `supabase/schema.sql`)
+- Tables: `public.community_groups` (`reading` | `memory` | `accountability`), `public.community_members`, and `public.shared_collections`, with RLS policies and `security definer` RPCs (`create_community_group`, `join_community_group`, `create_shared_collection`, `get_shared_collection`).
+
+### 13.2 Group Types & Shared Collections
+- **Family / Group Reading Plans (`reading`)**: Share a reading plan (copied from an existing plan or pre-made plan) via a 6-character invite code; members check off daily chapters (syncing with Through the Bible) and view each other's daily status and overall progress.
+- **Scripture Memory Groups (`memory`)**: Share verses into a group list, import any group verse into personal Saved Verses, and view a friendly encouragement board of unique verses mastered and streaks.
+- **Accountability Partners (`accountability`)**: 2-member partnership (enforced server-side) displaying each partner's streak, whether they were in the Word today, and daily chapters/reviews.
+- **Shared Verse Collections**: Bundle selected Saved Verses into a shareable 6-character code; anyone signed in can preview and import individual verses or the full collection.
+
+### 13.3 Deduplicated Mastered Verse Counting
+- `countMasteredVerses` deduplicates individual verse keys (`BOOKID:chapter:verse`) across all mastered passages (e.g., `Psalm 1:1-4` + `Psalm 1:2` counts as **4** unique verses, not 5).

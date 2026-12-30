@@ -1,15 +1,15 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { ArrowRight, Brain, BookOpenText, Heart, ChevronLeft, ChevronRight, Copy, Check, Quote } from '@lucide/vue'
+import { ArrowRight, Brain, BookOpenText, Users, ChevronLeft, ChevronRight, Copy, Check, Quote } from '@lucide/vue'
 import VerseLandscape from '@/components/VerseLandscape.vue'
 
 const tools = [
-  { title: 'Scripture Memory', icon: Brain, path: '/memory', action: 'Start practicing',
-    description: 'Learn verses by heart with word games and typing exercises.' },
   { title: 'Through the Bible', icon: BookOpenText, path: '/throughthebible', action: 'Start reading',
     description: 'Follow a reading plan or explore chapter by chapter at your own pace.' },
-  { title: 'Verses for Feelings', icon: Heart, path: '/verses-for-feelings', action: 'Find a verse',
-    description: 'Find comfort and encouragement in Scripture for how you feel today.' },
+  { title: 'Scripture Memory', icon: Brain, path: '/memory', action: 'Start practicing',
+    description: 'Learn verses by heart with spaced review, word games, and typing exercises.' },
+  { title: 'Community', icon: Users, path: '/community', action: 'Join a group',
+    description: 'Read together in family plans, memorize with friends, or pair with an accountability partner.' },
 ]
 const translation = 'NIV'
 const verses = [
