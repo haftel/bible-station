@@ -91,7 +91,8 @@ graph TD
   1. `Home` (`/`)
   2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
   3. `Reading` (`/throughthebible`)
-  4. `Feelings` (`/verses-for-feelings`)
+  4. `Journey` (`/journey`)
+  5. `Feelings` (`/verses-for-feelings`)
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
@@ -148,7 +149,11 @@ graph TD
 - **Header**: Title "Scripture Memorizer", subtitle, mobile link, and top action pills for **Saved Verses** (`SavedVersesDrawer.vue` with saved count badge) and **Cross-Device Sync** (`SyncAccountModal.vue` with live sync status indicator).
 - **Saved Verses & Progress Sync (`src/composables/useMemorySync.js`)**:
   - Save any loaded translation verse or custom passage with **+ Save Verse** in the dashboard header.
-  - Tracks per-verse memorization status (`learning`, `reviewing`, `mastered`), completed interactive modes (`fill`, `word-choice`, `type`, `type-first`), `reviewCount`, and `lastReviewedAt`.
+  - Tracks per-verse memorization status (`learning`, `maintaining`, `mastered` — legacy `reviewing` values normalize to `maintaining`), completed interactive modes (`fill`, `word-choice`, `type`, `type-first`), `reviewCount`, `lastReviewedAt`, and optional SM-2 spaced repetition state (`srs`: `{ dueAt, intervalDays, ease, reps, lapses, lastRating, history }`).
+  - **Smart Scripture Review (`src/utils/srs.js`, `TodaysReviewCard.vue`, `ReviewSessionModal.vue`)**:
+    - Automatically schedules saved verses using an SM-2 / Anki-style algorithm with 4 ratings: **Again** (10m, re-queued in session), **Hard**, **Good**, **Easy**.
+    - Automatically derives status from review interval (`<7d` Learning, `7–29d` Maintaining, `≥30d` with `≥3` reps Mastered), while still allowing manual status overrides.
+    - Displays a **Today's Review** card with due verse count, estimated review minutes, due list, and **Start Review** modal. On iOS and Android, users can also enable an optional daily review reminder notification in Settings.
   - Persists immediately to `localStorage` (`bible_station_memory_v1`) and syncs automatically to Supabase (`scripture_memory_progress` table with RLS in `supabase/schema.sql`) when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured and the user is signed in.
   - `SavedVersesDrawer.vue` allows filtering by status (`All`, `Learning`, `Reviewing`, `Mastered`), loading any saved verse into practice, marking reviews, updating status, and removing verses.
 - **Configuration Card**:
@@ -385,3 +390,16 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 - `active_plan_id text default null`
 - `updated_at timestamptz not null default now()`
 - Local storage keys: `bible_station_plans_v1` (`localStorage` on web, `UserDefaults` on iOS, `SharedPreferences` on Android).
+
+---
+
+## 7. Spiritual Progress Insights ("Your Journey") & Streaks
+
+### 7.1 Activity Log & Streak Algorithm
+- Local storage key: `bible_station_activity_v1` (`{ activity: { "YYYY-MM-DD": { chapters, reviews } }, totalMemoryReviews, updatedAt }`).
+- Supabase table `public.user_activity_progress` (in `supabase/schema.sql`) with RLS policies scoped to `auth.uid() = user_id`. Sync merges per-day using `max(local, remote)` so multi-device usage never loses active days.
+- **Streak Rules**: Any day with `≥1` chapter read **or** `≥1` memory review counts as active. Includes **1 automatic grace day per ISO week (Mon–Sun)** that bridges a single missed day without incrementing the streak count. Tracks both `currentStreak` and `longestStreak` with encouraging, guilt-free copy.
+
+### 7.2 Your Journey Screen (`/journey` -> `src/views/JourneyView.vue`, iOS `JourneyView.swift`, Android `JourneyScreen.kt`)
+- Headline cards: **Day Streak** (with flame icon and best streak), **Chapters Read** (lifetime across read-throughs), and **Verses Mastered** (counting individual verses inside mastered ranges, e.g., `Psalm 23:1-6` = 6 verses).
+- **Bible Completion** progress bar (`%`), **Books Completed** (`X / 66`), **Read Throughs**, **Memory Reviews**, and a calm 14-day rhythm strip.

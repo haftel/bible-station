@@ -65,6 +65,12 @@ const routes = [
     redirect: { path: '/throughthebible', query: { tab: 'plans' } }
   },
   {
+    path: '/journey',
+    name: 'Journey',
+    component: () => import('@/views/JourneyView.vue'),
+    meta: { title: 'Your Journey - Bible Station' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

@@ -1,11 +1,12 @@
 <script setup>
 import { ref } from 'vue'
-import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Sun } from '@lucide/vue'
+import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Sun, TrendingUp } from '@lucide/vue'
 
 const links = [
   ['/', 'Home', House],
   ['/memory', 'Memory', Brain],
   ['/throughthebible', 'Reading', BookOpenText],
+  ['/journey', 'Journey', TrendingUp],
   ['/verses-for-feelings', 'Feelings', Heart],
 ]
 const modes = [['light', Sun], ['system', Monitor], ['dark', Moon]]

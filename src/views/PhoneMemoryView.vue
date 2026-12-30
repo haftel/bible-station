@@ -67,6 +67,16 @@
 
     <!-- Main Content Stage -->
     <main class="app-stage">
+      <!-- Smart Scripture Review (Today's Review) -->
+      <TodaysReviewCard
+        :due-verses="dueVerses"
+        :estimated-minutes="estimatedDueMinutes"
+        :next-due-date="nextDueDate"
+        :total-saved="savedVerses.length"
+        compact
+        @start-review="openReviewSession"
+      />
+
       <!-- Loading State -->
       <div v-if="isLoading" class="loading-container fade-in">
         <div class="spinner"></div>
@@ -100,7 +110,7 @@
               @change="updateVerseStatus(activeSavedVerse.id, $event.target.value)"
             >
               <option value="learning">Learning</option>
-              <option value="reviewing">Reviewing</option>
+              <option value="maintaining">Maintaining</option>
               <option value="mastered">Mastered</option>
             </select>
             <button
@@ -488,6 +498,13 @@
       </div>
     </teleport>
 
+    <ReviewSessionModal
+      v-if="showReviewModal"
+      :verses="reviewSessionVerses"
+      @close="showReviewModal = false"
+      @rate="reviewVerse"
+    />
+
     <SavedVersesDrawer
       v-if="showSavedDrawer"
       :verses="savedVerses"
@@ -524,6 +541,8 @@ import { useScriptureMemory, TRANSLATIONS } from '@/composables/useScriptureMemo
 import { useMemorySync } from '@/composables/useMemorySync'
 import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
+import TodaysReviewCard from '@/components/TodaysReviewCard.vue'
+import ReviewSessionModal from '@/components/ReviewSessionModal.vue'
 
 const route = useRoute()
 
@@ -716,6 +735,9 @@ const handleQueryParamVerse = async () => {
 const {
   savedVerses,
   savedCounts,
+  dueVerses,
+  estimatedDueMinutes,
+  nextDueDate,
   user,
   syncStatus,
   syncError,
@@ -729,12 +751,21 @@ const {
   saveVerse,
   removeSavedVerse,
   updateVerseStatus,
+  reviewVerse,
   markVerseReviewed,
   recordModeCompleted
 } = useMemorySync()
 
 const showSavedDrawer = ref(false)
 const showSyncModal = ref(false)
+const showReviewModal = ref(false)
+const reviewSessionVerses = ref([])
+
+const openReviewSession = () => {
+  if (dueVerses.value.length === 0) return
+  reviewSessionVerses.value = [...dueVerses.value]
+  showReviewModal.value = true
+}
 
 // Initialize on mount
 onMounted(async () => {

@@ -42,14 +42,14 @@
                 </span>
               </div>
               <select
-                :value="verse.status || 'learning'"
+                :value="normalizeStatus(verse.status)"
                 class="mem-status-select"
-                :class="`status-${verse.status || 'learning'}`"
+                :class="`status-${normalizeStatus(verse.status)}`"
                 aria-label="Memorization status"
                 @change="$emit('update-status', verse.id, $event.target.value)"
               >
                 <option value="learning">Learning</option>
-                <option value="reviewing">Reviewing</option>
+                <option value="maintaining">Maintaining</option>
                 <option value="mastered">Mastered</option>
               </select>
             </div>
@@ -86,12 +86,13 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { normalizeStatus } from '@/utils/srs'
 
 const props = defineProps({
   verses: { type: Array, default: () => [] },
   counts: {
     type: Object,
-    default: () => ({ all: 0, learning: 0, reviewing: 0, mastered: 0 })
+    default: () => ({ all: 0, learning: 0, maintaining: 0, mastered: 0 })
   }
 })
 
@@ -102,7 +103,7 @@ const activeFilter = ref('all')
 const filters = [
   { id: 'all', label: 'All' },
   { id: 'learning', label: 'Learning' },
-  { id: 'reviewing', label: 'Reviewing' },
+  { id: 'maintaining', label: 'Maintaining' },
   { id: 'mastered', label: 'Mastered' }
 ]
 
@@ -112,7 +113,7 @@ const activeFilterLabel = computed(() => {
 
 const filteredVerses = computed(() => {
   if (activeFilter.value === 'all') return props.verses
-  return props.verses.filter(v => (v.status || 'learning') === activeFilter.value)
+  return props.verses.filter(v => normalizeStatus(v.status) === activeFilter.value)
 })
 
 const formatDate = (iso) => {
@@ -294,6 +295,7 @@ const formatDate = (iso) => {
   color: var(--success-color);
 }
 
+.mem-status-select.status-maintaining,
 .mem-status-select.status-reviewing {
   background: var(--bg-subtle);
   border-color: var(--border-color);

@@ -1,6 +1,7 @@
 import { ref, computed, watch } from 'vue'
 import { ALL_BOOKS, TOTAL_CHAPTERS } from '@/utils/bibleApi'
 import { supabase, isSupabaseConfigured } from '@/utils/supabaseClient'
+import { useActivity } from '@/composables/useActivity'
 
 const STORAGE_KEY = 'bible_station_ttb_v1'
 
@@ -355,15 +356,21 @@ export function useThroughTheBible() {
     syncStatus.value = 'idle'
   }
 
+  const { recordChapterRead } = useActivity()
+
   // ==================== ACTIONS ====================
   const markChapterRead = (bookId, chapter) => {
     const prevCount = totalChaptersRead.value
     const nextMap = { ...completedChapters.value }
     const existing = new Set(nextMap[bookId] || [])
+    const alreadyRead = existing.has(chapter)
     existing.add(chapter)
     nextMap[bookId] = Array.from(existing).sort((a, b) => a - b)
     completedChapters.value = nextMap
     lastRead.value = { bookId, chapter }
+    if (!alreadyRead) {
+      recordChapterRead()
+    }
     scheduleSync()
     checkForBibleCompletion(prevCount)
   }
@@ -372,10 +379,12 @@ export function useThroughTheBible() {
     const prevCount = totalChaptersRead.value
     const nextMap = { ...completedChapters.value }
     const existing = new Set(nextMap[bookId] || [])
+    let markedNow = false
     if (existing.has(chapter)) {
       existing.delete(chapter)
     } else {
       existing.add(chapter)
+      markedNow = true
     }
     if (existing.size === 0) {
       delete nextMap[bookId]
@@ -383,6 +392,9 @@ export function useThroughTheBible() {
       nextMap[bookId] = Array.from(existing).sort((a, b) => a - b)
     }
     completedChapters.value = nextMap
+    if (markedNow) {
+      recordChapterRead()
+    }
     scheduleSync()
     checkForBibleCompletion(prevCount)
   }

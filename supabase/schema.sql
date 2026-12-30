@@ -87,3 +87,31 @@ create policy "Users can update own reading plans"
   for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Daily Activity & Streak cross-device sync
+create table if not exists public.user_activity_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  activity jsonb not null default '{}'::jsonb,
+  total_memory_reviews integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_activity_progress enable row level security;
+
+grant select, insert, update on table public.user_activity_progress to authenticated;
+
+create policy "Users can view own activity"
+  on public.user_activity_progress
+  for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own activity"
+  on public.user_activity_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own activity"
+  on public.user_activity_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
