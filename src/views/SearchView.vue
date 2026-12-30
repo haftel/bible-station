@@ -191,7 +191,7 @@ const testamentOptions = [
 ]
 
 const exampleQueries = [
-  'peace that surpasses',
+  'the Lord is my shepherd',
   'do not be afraid',
   'faith hope love',
   'shepherd'

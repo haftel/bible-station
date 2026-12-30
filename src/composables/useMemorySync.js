@@ -301,6 +301,36 @@ export function useMemorySync() {
     scheduleSync()
   }
 
+  const recordWeakWord = (verseParams, word) => {
+    const clean = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+    if (!clean) return
+    const match = findMatchingVerse(verseParams)
+    if (!match) return
+    const now = new Date().toISOString()
+    const nextWeak = { ...(match.weakWords || {}) }
+    nextWeak[clean] = (Number(nextWeak[clean]) || 0) + 1
+    savedVerses.value = savedVerses.value.map((v) =>
+      v.id === match.id ? { ...v, weakWords: nextWeak, updatedAt: now } : v
+    )
+    scheduleSync()
+  }
+
+  const recordWeakWordMastered = (verseParams, word) => {
+    const clean = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+    if (!clean) return
+    const match = findMatchingVerse(verseParams)
+    if (!match || !match.weakWords || !match.weakWords[clean]) return
+    const now = new Date().toISOString()
+    const nextWeak = { ...(match.weakWords || {}) }
+    const nextCount = (Number(nextWeak[clean]) || 0) - 1
+    if (nextCount <= 0) delete nextWeak[clean]
+    else nextWeak[clean] = nextCount
+    savedVerses.value = savedVerses.value.map((v) =>
+      v.id === match.id ? { ...v, weakWords: nextWeak, updatedAt: now } : v
+    )
+    scheduleSync()
+  }
+
   const recordModeCompleted = (verseParams, modeId) => {
     const match = findMatchingVerse(verseParams)
     if (!match) return
@@ -363,6 +393,8 @@ export function useMemorySync() {
     updateVerseStatus,
     reviewVerse,
     markVerseReviewed,
+    recordWeakWord,
+    recordWeakWordMastered,
     recordModeCompleted
   }
 }

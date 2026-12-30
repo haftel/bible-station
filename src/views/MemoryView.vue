@@ -7,6 +7,9 @@
         <router-link to="/memory/mobile" class="mem-action-pill">
           <Smartphone :size="16"/>Mobile view
         </router-link>
+        <button type="button" class="mem-action-pill" @click="showChapterModal = true">
+          <span>Chapter Mode</span>
+        </button>
         <button type="button" class="mem-action-pill" @click="showSavedDrawer = true">
           <Bookmark :size="16"/>
           <span>Saved Verses</span>
@@ -587,8 +590,26 @@
             </button>
           </div>
         </div>
+
+        <!-- 7. Weak Words Mode -->
+        <div v-show="currentTab === 'weak-words'" class="tab-content">
+          <WeakWordsMode
+            :text="currentVerse"
+            :weak-words="activeSavedVerse?.weakWords || {}"
+            @missed="(w) => recordWeakWord(currentVerseMatchParams, w)"
+            @mastered="(w) => recordWeakWordMastered(currentVerseMatchParams, w)"
+            @complete="() => recordModeCompleted(currentVerseMatchParams, 'weak-words')"
+          />
+        </div>
       </div>
     </main>
+
+    <ChapterMemorizerModal
+      v-if="showChapterModal"
+      :initial-translation="selectedTranslation"
+      @close="showChapterModal = false"
+      @practice="handlePracticeChapterStage"
+    />
 
     <ReviewSessionModal
       v-if="showReviewModal"
@@ -635,6 +656,8 @@ import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
 import TodaysReviewCard from '@/components/TodaysReviewCard.vue'
 import ReviewSessionModal from '@/components/ReviewSessionModal.vue'
+import WeakWordsMode from '@/components/WeakWordsMode.vue'
+import ChapterMemorizerModal from '@/components/ChapterMemorizerModal.vue'
 
 const route = useRoute()
 
@@ -775,7 +798,8 @@ const tabs = [
   { id: 'word-choice', label: 'Word Choice' },
   { id: 'first-letter', label: 'First Letter' },
   { id: 'type', label: 'Type Full' },
-  { id: 'type-first', label: 'Type First Letters' }
+  { id: 'type-first', label: 'Type First Letters' },
+  { id: 'weak-words', label: 'Weak Words' }
 ]
 const currentTab = ref('vanish')
 
@@ -1624,13 +1648,24 @@ const {
   updateVerseStatus,
   reviewVerse,
   markVerseReviewed,
+  recordWeakWord,
+  recordWeakWordMastered,
   recordModeCompleted
 } = useMemorySync()
 
 const showSavedDrawer = ref(false)
 const showSyncModal = ref(false)
 const showReviewModal = ref(false)
+const showChapterModal = ref(false)
 const reviewSessionVerses = ref([])
+
+const handlePracticeChapterStage = ({ reference, translationId }) => {
+  showChapterModal.value = false
+  inputMode.value = 'translation'
+  referenceInput.value = reference
+  selectedTranslation.value = translationId
+  fetchVerse()
+}
 
 const openReviewSession = () => {
   if (dueVerses.value.length === 0) return

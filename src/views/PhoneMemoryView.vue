@@ -16,6 +16,15 @@
           <button
             type="button"
             class="app-bar-icon-btn"
+            @click="showChapterModal = true"
+            aria-label="Chapter Memorization"
+            title="Chapter Memorization"
+          >
+            <span>Chapter</span>
+          </button>
+          <button
+            type="button"
+            class="app-bar-icon-btn"
             @click="showSavedDrawer = true"
             aria-label="Saved Verses"
             title="Saved Verses"
@@ -361,8 +370,26 @@
             <p class="victory-text">Perfect! You completed the verse!</p>
           </div>
         </section>
+
+        <!-- 6. Weak Words Mode -->
+        <section v-show="currentTab === 'weak-words'" class="tab-pane fade-in" aria-label="Weak Words mode">
+          <WeakWordsMode
+            :text="currentVerse"
+            :weak-words="activeSavedVerse?.weakWords || {}"
+            @missed="(w) => recordWeakWord(currentVerseMatchParams, w)"
+            @mastered="(w) => recordWeakWordMastered(currentVerseMatchParams, w)"
+            @complete="() => recordModeCompleted(currentVerseMatchParams, 'weak-words')"
+          />
+        </section>
       </div>
     </main>
+
+    <ChapterMemorizerModal
+      v-if="showChapterModal"
+      :initial-translation="selectedTranslation"
+      @close="showChapterModal = false"
+      @practice="handlePracticeChapterStage"
+    />
 
     <!-- Bottom Sheet / Drawer for Changing Verse -->
     <teleport to="body">
@@ -543,6 +570,8 @@ import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
 import TodaysReviewCard from '@/components/TodaysReviewCard.vue'
 import ReviewSessionModal from '@/components/ReviewSessionModal.vue'
+import WeakWordsMode from '@/components/WeakWordsMode.vue'
+import ChapterMemorizerModal from '@/components/ChapterMemorizerModal.vue'
 
 const route = useRoute()
 
@@ -605,7 +634,8 @@ const tabs = [
   { id: 'fill', label: 'Blanks' },
   { id: 'word-choice', label: 'Word Choice' },
   { id: 'first-letter', label: '1st Letter' },
-  { id: 'type-first', label: 'Type 1st' }
+  { id: 'type-first', label: 'Type 1st' },
+  { id: 'weak-words', label: 'Weak Words' }
 ]
 
 // Bottom Sheet State
@@ -753,13 +783,25 @@ const {
   updateVerseStatus,
   reviewVerse,
   markVerseReviewed,
+  recordWeakWord,
+  recordWeakWordMastered,
   recordModeCompleted
 } = useMemorySync()
 
 const showSavedDrawer = ref(false)
 const showSyncModal = ref(false)
 const showReviewModal = ref(false)
+const showChapterModal = ref(false)
 const reviewSessionVerses = ref([])
+
+const handlePracticeChapterStage = async ({ reference, translationId }) => {
+  showChapterModal.value = false
+  inputMode.value = 'translation'
+  referenceInput.value = reference
+  selectedTranslation.value = translationId
+  await fetchVerse()
+  saveToStorage()
+}
 
 const openReviewSession = () => {
   if (dueVerses.value.length === 0) return

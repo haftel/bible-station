@@ -447,3 +447,18 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 - Full-text keyword and exact-phrase search (`src/utils/bibleSearch.js`, `BibleSearchService.swift`, `BibleSearchService.kt`) with ranking (exact phrase > tight word proximity > canonical order) and highlighted snippet terms.
 - **Filters**: Old/New Testament, specific book, exact phrase (or `"quoted"` queries), translation (all 13: NIV 2011/1984 offline everywhere; downloaded translations offline on iOS/Android; other translations online via bolls.life `/v2/find/`), and **Saved Verses Only** (searches Saved Memory Verses, Bookmarks, and Highlights).
 - **Result Actions**: **Read** (jumps to chapter & verse), **Memorize** (preserves translation), **Copy**, and **Compare Translations**.
+
+---
+
+## 11. Recite from Memory (iOS & Android Only), Chapter Memorization & Weak Words
+
+### 11.1 Recite from Memory — 6th Mode (Native Mobile Only)
+- Uses native speech recognition (`SFSpeechRecognizer` + `AVAudioEngine` on iOS with mic/speech Info.plist descriptions; `SpeechRecognizer` + `RECORD_AUDIO` on Android).
+- Word-level Levenshtein alignment tolerant of common homophones and fillers; renders wrong words as ~~said~~ **expected**, displays accuracy % and word counts, and records accuracy history (`SavedVerse.reciteHistory`) plus missed words (`SavedVerse.weakWords`).
+- Options: hide/show passage, reveal next word, individual verse vs. whole passage/chapter, and graceful error/permission fallbacks.
+
+### 11.2 Chapter Memorization (`ChapterMemorizerModal.vue`, iOS `ChapterMemorizeSheet.swift`, Android `ChapterMemorizeSheet.kt`)
+- Progressive cumulative learning: pick any book, chapter, and translation, then advance through Stage 1 (v. 1) → Stage 2 (vv. 1–2) → … → full chapter, launching any stage directly into the practice modes.
+
+### 11.3 Practice Weak Words (`WeakWordsMode.vue`, iOS `WeakWordsModeView.swift`, Android `WeakWordsModeView.kt`)
+- Tracks per-word miss counts in `SavedVerse.weakWords` (synced inside `scripture_memory_progress.saved_verses`) and blanks out the words missed most often, decrementing counts as the user masters them.
