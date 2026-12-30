@@ -86,7 +86,8 @@ import {
   scheduleReview,
   formatInterval,
   normalizeStatus,
-  statusLabel
+  statusLabel,
+  splitScriptureWords
 } from '@/utils/srs'
 
 const props = defineProps({
@@ -112,8 +113,7 @@ const progressPercent = computed(() => {
 
 const firstLetterHint = computed(() => {
   const text = currentVerse.value?.text || ''
-  return text
-    .split(/\s+/)
+  return splitScriptureWords(text)
     .map((word) => {
       const m = word.match(/^([^a-zA-Z0-9]*)([a-zA-Z0-9])(.*)$/)
       if (!m) return word

@@ -387,7 +387,7 @@ const encouragementMessage = computed(() => {
 }
 
 .rhythm-dot.is-active {
-  background: var(--secondary-color);
+  background: var(--accent-color);
 }
 
 .rhythm-dot.is-today {

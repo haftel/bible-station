@@ -651,6 +651,7 @@ import { Bookmark, Smartphone } from '@lucide/vue'
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { generateWordOptions, cleanBollsVerseText } from '@/composables/useScriptureMemory'
+import { splitScriptureWords } from '@/utils/srs'
 import { useMemorySync } from '@/composables/useMemorySync'
 import SavedVersesDrawer from '@/components/SavedVersesDrawer.vue'
 import SyncAccountModal from '@/components/SyncAccountModal.vue'
@@ -1116,7 +1117,7 @@ const vanishWords = ref([])
 
 const initVanish = (percent) => {
   vanishPercent.value = percent
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   const totalWords = rawWords.length
   const numHide = Math.floor(totalWords * percent)
 
@@ -1146,7 +1147,7 @@ const initFill = (percent) => {
   fillFeedback.value = ''
   fillIsSuccess.value = false
 
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   const totalWords = rawWords.length
   const numHide = Math.floor(totalWords * percent)
 
@@ -1227,7 +1228,7 @@ const wordChoiceCompleted = computed(() => {
 })
 
 const initWordChoice = () => {
-  const words = currentVerse.value ? currentVerse.value.split(/\s+/) : []
+  const words = currentVerse.value ? splitScriptureWords(currentVerse.value) : []
   wordChoiceCurrentIndex.value = 0
   wordChoiceSlots.value = words.map((word, idx) => {
     const options = generateWordOptions(word, words, idx)
@@ -1276,7 +1277,7 @@ const setWordChoiceIndex = (idx) => {
 const firstLetterWords = ref([])
 
 const initFirstLetter = () => {
-  const rawWords = currentVerse.value.split(/\s+/)
+  const rawWords = splitScriptureWords(currentVerse.value)
   firstLetterWords.value = rawWords.map((word) => {
     let firstFound = false
     let masked = ''
@@ -1518,7 +1519,7 @@ const getFirstAlpha = (word) => {
 
 const initTypeFirst = () => {
   typeFirstCurrentIndex.value = 0
-  const rawWords = currentVerse.value.split(/\s+/).filter((w) => w.length > 0)
+  const rawWords = splitScriptureWords(currentVerse.value)
   typeFirstWordStates.value = rawWords.map((word) => ({
     word,
     status: 'pending',

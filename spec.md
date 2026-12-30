@@ -454,11 +454,30 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 
 ### 11.1 Recite from Memory — 6th Mode (Native Mobile Only)
 - Uses native speech recognition (`SFSpeechRecognizer` + `AVAudioEngine` on iOS with mic/speech Info.plist descriptions; `SpeechRecognizer` + `RECORD_AUDIO` on Android).
-- Word-level Levenshtein alignment tolerant of common homophones and fillers; renders wrong words as ~~said~~ **expected**, displays accuracy % and word counts, and records accuracy history (`SavedVerse.reciteHistory`) plus missed words (`SavedVerse.weakWords`).
-- Options: hide/show passage, reveal next word, individual verse vs. whole passage/chapter, and graceful error/permission fallbacks.
+- Word-level Levenshtein alignment tolerant of common homophones and fillers; renders wrong words as ~~said~~ **expected**, displays accuracy % and word counts, and records accuracy history (`SavedVerse.reciteHistory`).
+- Practices one verse at a time (multi-verse passages and chapters step verse-by-verse with Previous/Next controls), with hide/show passage, reveal next word, and graceful error/permission fallbacks. Recite misses are intentionally excluded from `SavedVerse.weakWords`.
 
 ### 11.2 Chapter Memorization (`ChapterMemorizerModal.vue`, iOS `ChapterMemorizeSheet.swift`, Android `ChapterMemorizeSheet.kt`)
 - Progressive cumulative learning: pick any book, chapter, and translation, then advance through Stage 1 (v. 1) → Stage 2 (vv. 1–2) → … → full chapter, launching any stage directly into the practice modes.
 
 ### 11.3 Practice Weak Words (`WeakWordsMode.vue`, iOS `WeakWordsModeView.swift`, Android `WeakWordsModeView.kt`)
-- Tracks per-word miss counts in `SavedVerse.weakWords` (synced inside `scripture_memory_progress.saved_verses`) and blanks out the words missed most often, decrementing counts as the user masters them.
+- Tracks per-word miss counts from non-Recite practice modes in `SavedVerse.weakWords` (synced inside `scripture_memory_progress.saved_verses`) and blanks out the words missed most often, decrementing counts as the user masters them.
+- **Em-Dash / En-Dash Tokenization**: Words joined by em-dashes (`—`) or en-dashes (`–`) (e.g. `touched—this` in 1 John 1:1) are split into two separate word tokens across all Scripture Memory modes.
+- **Daily Review Eligibility**: Only `maintaining` and `mastered` verses are scheduled in Today's Review (`learning` verses are excluded until ready for spaced review).
+- **Create Account Form**: Includes optional display name, email validation, password visibility toggle, minimum 8-character strength checks, and required confirm-password matching.
+
+---
+
+## 12. Study Resources (Cross-References, Parallel Passages & Study Questions)
+
+### 12.1 Cross-References (`CrossRefsModal.vue`, `public/data/cross-refs/<BOOK>.json`)
+- Powered by the public-domain OpenBible.info dataset (153,313 links across 29,238 verses in all 66 books, bundled offline on iOS & Android and lazy-loaded per book on Web).
+- Accessible from the reader verse action bar (**Cross-Refs**), displaying live verse text previews in the active translation with one-tap navigation.
+
+### 12.2 Parallel Passages (`ParallelPassagesModal.vue`, `src/data/parallelPassages.js`)
+- 46 curated parallel account groups spanning the four Gospels, 1–2 Samuel / 1–2 Kings ↔ 1–2 Chronicles, Ten Commandments, Psalm 18 ↔ 2 Samuel 22, and prophetic parallels.
+- Displays a **Parallels** pill in the reader header whenever the active chapter belongs to a parallel group, opening a side-by-side (desktop) or stacked (mobile) comparison with direct chapter navigation.
+
+### 12.3 Study & Reflection Questions (`public/data/study-questions/<BOOK>.json`)
+- 4 contextual study/reflection questions for every one of the 1,189 Bible chapters, **off by default** (`settings.showStudyQuestions = false`) and enabled in Settings.
+- Rendered at the end of each chapter in the reader with a direct **Journal Answers** action opening the Chapter Reflection editor.

@@ -44,6 +44,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { splitScriptureWords } from '@/utils/srs'
 
 const props = defineProps({
   text: { type: String, required: true },
@@ -55,10 +56,7 @@ const emit = defineEmits(['missed', 'mastered', 'complete'])
 const normalize = (w) => String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
 const tokens = computed(() => {
-  return String(props.text || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
+  return splitScriptureWords(props.text)
     .map((raw) => {
       const m = raw.match(/^([^a-zA-Z0-9]*)([a-zA-Z0-9'’-]+)([^a-zA-Z0-9]*)$/)
       if (!m) return { raw, lead: '', core: raw, trail: '', norm: normalize(raw) }

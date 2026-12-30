@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS = () => ({
   fontSize: 3,
   lineSpacing: 'normal',
   autoShowChapterGuide: true,
+  showStudyQuestions: false,
   readingHistory: []
 })
 

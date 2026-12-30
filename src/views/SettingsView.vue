@@ -141,6 +141,18 @@
           @change="updateSettings({ autoShowChapterGuide: $event.target.checked })"
         />
       </label>
+
+      <label class="settings-toggle-row">
+        <div>
+          <strong class="settings-toggle-title">Show study questions after each chapter</strong>
+          <p class="settings-hint">Displays reflection and study questions at the end of every chapter to deepen your reading.</p>
+        </div>
+        <input
+          type="checkbox"
+          :checked="Boolean(settings.showStudyQuestions)"
+          @change="updateSettings({ showStudyQuestions: $event.target.checked })"
+        />
+      </label>
     </section>
   </main>
 </template>

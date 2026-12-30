@@ -35,6 +35,16 @@
           </div>
 
           <button
+            v-if="parallelGroups.length > 0"
+            type="button"
+            class="ttb-guide-pill"
+            @click="showParallelsModal = true"
+            title="Compare parallel accounts"
+          >
+            Parallels
+          </button>
+
+          <button
             v-if="stage === 'reading'"
             type="button"
             class="ttb-guide-pill"
@@ -146,6 +156,7 @@
                 {{ getNote(book.id, chapter, currentVerseObj.verse) ? 'Edit Note' : 'Add Note' }}
               </button>
               <button type="button" class="ttb-vact-btn" @click="openCompareModal([currentVerseObj.verse])">Compare</button>
+              <button type="button" class="ttb-vact-btn" @click="crossRefVerse = currentVerseObj.verse">Cross-Refs</button>
               <button type="button" class="ttb-vact-btn" @click="openReflectionEditor">
                 {{ chapterReflection ? 'Edit Reflection' : 'Reflect' }}
               </button>
@@ -262,6 +273,17 @@
               </button>
             </div>
 
+            <!-- Study & Reflection Questions (Opt-In in Settings) -->
+            <div v-if="userSettings.showStudyQuestions && studyQuestions.length > 0" class="ttb-study-questions-card">
+              <div class="ttb-reflection-head">
+                <strong>Study &amp; Reflection Questions</strong>
+                <button type="button" class="ttb-vact-btn" @click="openReflectionEditor">Journal Answers</button>
+              </div>
+              <ol class="ttb-study-q-list">
+                <li v-for="(q, idx) in studyQuestions" :key="idx">{{ q }}</li>
+              </ol>
+            </div>
+
             <!-- Chapter Reflection Card at Bottom of Chapter -->
             <div class="ttb-reflection-card">
               <div class="ttb-reflection-head">
@@ -301,6 +323,7 @@
               <button type="button" class="ttb-vact-btn" @click="shareVerses(selectedVerseObjs)">Share</button>
               <button type="button" class="ttb-vact-btn" @click="openVerseNoteEditor(selectedVerseObjs[0])">Add Note</button>
               <button type="button" class="ttb-vact-btn" @click="openCompareModal(selectedVerseNums)">Compare</button>
+              <button type="button" class="ttb-vact-btn" @click="crossRefVerse = selectedVerseObjs[0].verse">Cross-Refs</button>
             </div>
           </div>
 
@@ -342,6 +365,26 @@
       @close="compareVerseNums = []"
       @memorize="handleMemorizeFromCompare"
     />
+
+    <CrossRefsModal
+      v-if="crossRefVerse !== null"
+      :book="book"
+      :chapter="chapter"
+      :verse="crossRefVerse"
+      :translation-id="translationId"
+      @close="crossRefVerse = null"
+      @open-passage="handleOpenRelatedPassage"
+    />
+
+    <ParallelPassagesModal
+      v-if="showParallelsModal && parallelGroups.length > 0"
+      :groups="parallelGroups"
+      :current-book-id="book.id"
+      :current-chapter="chapter"
+      :translation-id="translationId"
+      @close="showParallelsModal = false"
+      @open-passage="handleOpenRelatedPassage"
+    />
   </div>
 </template>
 
@@ -351,8 +394,11 @@ import { useRouter } from 'vue-router'
 import { fetchChapterVerses, TRANSLATIONS } from '@/utils/bibleApi'
 import { useStudyNotes, HIGHLIGHT_COLORS } from '@/composables/useStudyNotes'
 import { useSettings } from '@/composables/useSettings'
+import { getParallelsForChapter } from '@/data/parallelPassages'
 import NoteEditorModal from '@/components/NoteEditorModal.vue'
 import CompareTranslationsModal from '@/components/CompareTranslationsModal.vue'
+import CrossRefsModal from '@/components/CrossRefsModal.vue'
+import ParallelPassagesModal from '@/components/ParallelPassagesModal.vue'
 
 const router = useRouter()
 const { settings: userSettings, recordChapterVisit } = useSettings()
@@ -381,7 +427,7 @@ const props = defineProps({
   isFinishingPlanDay: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['close', 'complete-chapter', 'toggle-bookmark', 'update:readerMode'])
+const emit = defineEmits(['close', 'complete-chapter', 'toggle-bookmark', 'update:readerMode', 'navigate-chapter'])
 
 const stage = ref('guide') // 'guide' | 'reading'
 const guide = ref(null)
@@ -394,7 +440,40 @@ const selectedVerseNums = ref([])
 const showHighlightPicker = ref(false)
 const noteModalState = ref(null)
 const compareVerseNums = ref([])
+const crossRefVerse = ref(null)
+const showParallelsModal = ref(false)
+const studyQuestions = ref([])
+const studyQuestionsCache = {}
 const toastMessage = ref('')
+
+const parallelGroups = computed(() => getParallelsForChapter(props.book.id, props.chapter))
+
+const loadStudyQuestions = async () => {
+  if (!userSettings.value.showStudyQuestions) {
+    studyQuestions.value = []
+    return
+  }
+  try {
+    let bookQ = studyQuestionsCache[props.book.id]
+    if (!bookQ) {
+      const baseUrl = import.meta.env.BASE_URL || '/'
+      const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+      const res = await fetch(`${cleanBase}data/study-questions/${props.book.id}.json`)
+      bookQ = res.ok ? await res.json() : {}
+      studyQuestionsCache[props.book.id] = bookQ
+    }
+    studyQuestions.value = bookQ[String(props.chapter)] || []
+  } catch {
+    studyQuestions.value = []
+  }
+}
+
+const handleOpenRelatedPassage = ({ book: targetBook, chapter: targetChapter, verse: targetVerse }) => {
+  crossRefVerse.value = null
+  showParallelsModal.value = false
+  clearSelection()
+  emit('navigate-chapter', { book: targetBook, chapter: targetChapter, verse: targetVerse || 1 })
+}
 let toastTimer = null
 
 const showToast = (msg) => {
@@ -757,6 +836,7 @@ watch(
     verses.value = []
     verseIndex.value = 0
     loadGuide()
+    loadStudyQuestions()
     if (!shouldShowGuide) {
       loadChapter()
     }
@@ -1435,6 +1515,25 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.ttb-study-questions-card {
+  margin-top: 1.5rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--elevated);
+}
+
+.ttb-study-q-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-main);
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 .ttb-reflection-card {

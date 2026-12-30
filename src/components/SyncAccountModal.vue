@@ -42,24 +42,60 @@
           </p>
 
           <div class="ttb-auth-tabs">
-            <button type="button" class="ttb-auth-tab" :class="{ active: mode === 'signin' }" @click="mode = 'signin'">Sign In</button>
-            <button type="button" class="ttb-auth-tab" :class="{ active: mode === 'signup' }" @click="mode = 'signup'">Create Account</button>
+            <button type="button" class="ttb-auth-tab" :class="{ active: mode === 'signin' }" @click="switchMode('signin')">Sign In</button>
+            <button type="button" class="ttb-auth-tab" :class="{ active: mode === 'signup' }" @click="switchMode('signup')">Create Account</button>
           </div>
+
+          <label v-if="mode === 'signup'" class="ttb-field">
+            <span>Display Name <span class="ttb-opt">(optional)</span></span>
+            <input v-model="displayNameInput" type="text" autocomplete="name" placeholder="e.g. Jared" />
+          </label>
 
           <label class="ttb-field">
             <span>Email</span>
-            <input v-model="email" type="email" required placeholder="you@example.com" />
+            <input v-model="email" type="email" required autocomplete="email" placeholder="you@example.com" />
           </label>
 
           <label class="ttb-field">
             <span>Password</span>
-            <input v-model="password" type="password" required minlength="6" placeholder="At least 6 characters" />
+            <div class="ttb-pass-wrap">
+              <input
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                :minlength="mode === 'signup' ? 8 : 6"
+                :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
+                :placeholder="mode === 'signup' ? 'At least 8 characters' : 'Your password'"
+              />
+              <button type="button" class="ttb-pass-toggle" @click="showPassword = !showPassword">
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </label>
+
+          <div v-if="mode === 'signup'" class="ttb-pass-rules">
+            <span :class="{ met: password.length >= 8 }">• At least 8 characters</span>
+            <span :class="{ met: /[a-zA-Z]/.test(password) && /\d/.test(password) }">• Includes a letter &amp; number</span>
+          </div>
+
+          <label v-if="mode === 'signup'" class="ttb-field">
+            <span>Confirm Password</span>
+            <input
+              v-model="confirmPassword"
+              :type="showPassword ? 'text' : 'password'"
+              required
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+            />
+            <span v-if="confirmPassword && confirmPassword !== password" class="ttb-inline-warn">
+              Passwords do not match.
+            </span>
           </label>
 
           <p v-if="formError" class="ttb-form-error">{{ formError }}</p>
           <p v-if="formSuccess" class="ttb-form-success">{{ formSuccess }}</p>
 
-          <button type="submit" class="ttb-btn-primary" :disabled="submitting">
+          <button type="submit" class="ttb-btn-primary" :disabled="submitting || !canSubmit">
             {{ submitting ? 'Please wait...' : (mode === 'signin' ? 'Sign In & Sync' : 'Create Account') }}
           </button>
         </form>
@@ -69,7 +105,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useSettings } from '@/composables/useSettings'
+
+const { setDisplayName } = useSettings()
 
 const props = defineProps({
   isSupabaseConfigured: { type: Boolean, default: false },
@@ -91,26 +130,61 @@ const props = defineProps({
 const emit = defineEmits(['close', 'sign-out', 'sync-now'])
 
 const mode = ref('signin')
+const displayNameInput = ref('')
 const email = ref('')
 const password = ref('')
+const confirmPassword = ref('')
+const showPassword = ref(false)
 const submitting = ref(false)
 const formError = ref('')
 const formSuccess = ref('')
 
+const switchMode = (next) => {
+  mode.value = next
+  formError.value = ''
+  formSuccess.value = ''
+}
+
+const isValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
+
+const canSubmit = computed(() => {
+  if (!isValidEmail(email.value)) return false
+  if (mode.value === 'signin') return password.value.length >= 6
+  return password.value.length >= 8 && confirmPassword.value === password.value
+})
+
 const handleSubmit = async () => {
   formError.value = ''
   formSuccess.value = ''
+  const trimmedEmail = email.value.trim()
+  if (!isValidEmail(trimmedEmail)) {
+    formError.value = 'Please enter a valid email address.'
+    return
+  }
+  if (mode.value === 'signup') {
+    if (password.value.length < 8) {
+      formError.value = 'Password must be at least 8 characters long.'
+      return
+    }
+    if (password.value !== confirmPassword.value) {
+      formError.value = 'Passwords do not match.'
+      return
+    }
+  }
   submitting.value = true
   try {
     if (mode.value === 'signin') {
-      await props.signInFn(email.value.trim(), password.value)
+      await props.signInFn(trimmedEmail, password.value)
       emit('close')
     } else {
-      const data = await props.signUpFn(email.value.trim(), password.value)
+      const data = await props.signUpFn(trimmedEmail, password.value)
+      if (displayNameInput.value.trim()) {
+        setDisplayName(displayNameInput.value.trim())
+      }
       if (data.session) {
         emit('close')
       } else {
-        formSuccess.value = 'Account created! Check your email to confirm, then sign in.'
+        formSuccess.value = 'Account created! Please check your email inbox to verify your account, then sign in.'
       }
     }
   } catch (err) {
@@ -302,5 +376,48 @@ const handleSubmit = async () => {
   border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
+}
+.ttb-opt {
+  font-weight: 400;
+  color: var(--text-light);
+}
+
+.ttb-pass-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ttb-pass-wrap input {
+  flex: 1;
+}
+
+.ttb-pass-toggle {
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-light);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ttb-pass-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.ttb-pass-rules .met {
+  color: var(--success-color);
+  font-weight: 600;
+}
+
+.ttb-inline-warn {
+  font-size: 0.78rem;
+  color: var(--error-color);
 }
 </style>

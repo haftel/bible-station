@@ -101,6 +101,8 @@ export const deriveStatusFromSrs = (srs) => {
 
 export const isVerseDue = (verse, now = new Date()) => {
   if (!verse) return false
+  // Do not include verses the user is still learning in daily review
+  if (normalizeStatus(verse.status) === 'learning') return false
   if (!verse.srs || !verse.srs.dueAt) return true
   const dueMs = new Date(verse.srs.dueAt).getTime()
   if (Number.isNaN(dueMs)) return true
@@ -122,6 +124,7 @@ export const getNextDueDate = (verses) => {
   if (!Array.isArray(verses) || verses.length === 0) return null
   let earliest = null
   for (const v of verses) {
+    if (normalizeStatus(v.status) === 'learning') continue
     if (!v.srs?.dueAt) continue
     const ms = new Date(v.srs.dueAt).getTime()
     if (!Number.isNaN(ms) && (earliest === null || ms < earliest)) {
@@ -130,6 +133,16 @@ export const getNextDueDate = (verses) => {
   }
   return earliest ? new Date(earliest) : null
 }
+
+/**
+ * Splits scripture text into word tokens while separating words joined by em-dashes (—) or en-dashes (–).
+ */
+export const splitScriptureWords = (text) =>
+  String(text || '')
+    .replace(/([^\s\u2014\u2013])([\u2014\u2013])([^\s\u2014\u2013])/g, '$1$2 $3')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
 
 export const formatInterval = (days) => {
   if (days < 1 / 24) {

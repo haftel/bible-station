@@ -290,6 +290,7 @@
       :is-verse-bookmarked-fn="isVerseBookmarked"
       @close="activeReader = null"
       @toggle-bookmark="toggleBookmark"
+      @navigate-chapter="({ book, chapter, verse }) => openChapter(book, chapter, verse)"
       @complete-chapter="handleChapterComplete"
     />
 
