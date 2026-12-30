@@ -248,10 +248,20 @@ $$;
 
 create or replace function public.generate_invite_code()
 returns text
-language sql
+language plpgsql
 volatile
+set search_path = public
 as $$
-  select upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1Il', ''), 1, 6));
+declare
+  chars constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  result text := '';
+  i int;
+begin
+  for i in 1..6 loop
+    result := result || substr(chars, 1 + floor(random() * length(chars))::int, 1);
+  end loop;
+  return result;
+end;
 $$;
 
 -- Create a group and add the creator as owner. Returns the new group row.
