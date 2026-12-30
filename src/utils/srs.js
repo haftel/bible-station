@@ -1,4 +1,5 @@
 import { parseBibleReference } from '@/utils/bibleApi'
+import { getChapterVerseCount } from '@/data/chapterVerseCounts'
 
 export const REVIEW_RATINGS = [
   { id: 'again', label: 'Again', tone: 'error' },
@@ -183,7 +184,10 @@ export const estimatedReviewMinutes = (verses) => {
 export const countIndividualVerses = (reference) => {
   const parsed = parseBibleReference(reference)
   if (!parsed) return 1
-  if (!parsed.isFullChapter && parsed.startVerse) {
+  if (parsed.isFullChapter) {
+    return getChapterVerseCount(parsed.id, parsed.chapter) || 1
+  }
+  if (parsed.startVerse) {
     const end = parsed.endVerse || parsed.startVerse
     return Math.max(1, end - parsed.startVerse + 1)
   }
@@ -192,7 +196,7 @@ export const countIndividualVerses = (reference) => {
 
 /**
  * Counts unique individual verses across all mastered passages.
- * "Psalm 1:1-4" + "Psalm 1:2" = 4 (overlaps are not double counted, regardless of translation).
+ * "Psalm 1:1-4" + "Psalm 1:2" = 4; full chapters like "1 John 1" expand to all 10 verses.
  */
 export const countMasteredVerses = (verses) => {
   if (!Array.isArray(verses)) return 0
@@ -205,7 +209,14 @@ export const countMasteredVerses = (verses) => {
       continue
     }
     if (parsed.isFullChapter) {
-      keys.add(`${parsed.id}:${parsed.chapter}:*`)
+      const total = getChapterVerseCount(parsed.id, parsed.chapter)
+      if (total > 0) {
+        for (let n = 1; n <= total; n++) {
+          keys.add(`${parsed.id}:${parsed.chapter}:${n}`)
+        }
+      } else {
+        keys.add(`${parsed.id}:${parsed.chapter}:*`)
+      }
       continue
     }
     const start = parsed.startVerse
