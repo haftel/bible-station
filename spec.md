@@ -89,11 +89,12 @@ graph TD
 - **Favicons**: `public/Light.png` (default/light) and `public/Dark.png` (`prefers-color-scheme: dark`).
 - **Navigation Links** (with Lucide icons):
   1. `Home` (`/`)
-  2. `Reading` (`/throughthebible`)
-  3. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
-  4. `Community` (`/community`)
-  5. `Search` (`/search`)
-  6. `Journey` (`/journey`, shown in the navbar only when signed in)
+  2. `Bible` dropdown containing:
+     - `Read` (`/throughthebible`)
+     - `Memorize` (`/memory`, also highlighted when on `/memory/mobile`)
+     - `Search` (`/search`)
+  3. `Community` (`/community`)
+  4. `Journey` (`/journey`, shown in the navbar only when signed in)
 - **Unlisted Routes**: `/devotionals`, `/verses-for-feelings`, and `/memory/mobile` are not listed in the global navigation bar or Home page cards, while remaining live and accessible directly by URL.
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
