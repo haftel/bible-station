@@ -8,7 +8,7 @@ Live Site: [https://biblestation.org](https://biblestation.org)
 
 ## ✨ Features
 
-- **🌐 Single Page Application with Global Navigation**: Fast, smooth client-side routing across all sections with clean direct URLs and responsive mobile navigation.
+- **🌐 Single Page Application with Global Navigation**: Fast, smooth client-side routing across all sections with clean direct URLs (`Home`, `Bible` dropdown for `Read` / `Memorize` / `Search`, `Community`, and signed-in `Journey`), appearance switcher, and `/settings`. (`/devotionals` and `/verses-for-feelings` remain live by direct URL.)
 - **🏠 Home & Welcome**: Overview of the mission, quick feature access cards, and inspiring hero scripture banner.
 - **📜 Devotionals**: Thoughtful devotional reflections and scripture applications, paginated (10 per page) with shareable deep links to individual posts.
 - **🧠 Scripture Memory Tool**: Interactive scripture memorization suite with whole chapter and single verse/range support (e.g., `1 John 1`, `Psalm 23`, `John 3:16`), a dedicated segmented mode switcher separating **Bible Translation** lookup from **Paste Custom Text** for maximum discoverability, and searchable translation selector (instant search by full name or abbreviation e.g. NASB, KJV with helper actions for unlisted translations). Automated clean text fetching (sanitized of verse numbers, section headings, Strong's concordance tags, and footnote markers) for **New International Version (NIV, default)**, **New International Version (NIV - 1984)**, **New American Standard Bible (NASB - 1995)**, **King James Version (KJV)**, **American Standard Version (ASV)**, alongside ESV, CSB, NKJV, NLT, NET, AMP, WEB, BBE and Custom text paste, offering a responsive practice mode switcher (desktop tabs and mobile dropdown) and 6 distinct practice modes:
@@ -29,18 +29,18 @@ Live Site: [https://biblestation.org](https://biblestation.org)
   - Touch-optimized interaction design (16px inputs to prevent iOS browser zoom, 44px+ touch targets, seamless mobile virtual keyboard typing, and celebration dismiss).
   - Local storage persistence to automatically save and restore the last practiced verse across visits, plus **Saved Verses** drawer and **Cross-Device Sync** to keep memorized verses and progress synced with desktop `/memory`.
 - **📖 Read Through the Bible (`/throughthebible`)**: Digestible book-by-book, chapter-by-chapter Bible reading tracker featuring:
-  - **Multi-Select Verse Actions & Read-to-Memorize**: Select one or more verses while reading to **Copy**, **Bookmark**, **Highlight** (5 colors), **Memorize** (opens directly in Scripture Memory preserving the translation), **Share**, **Add Note**, or **Compare Translations** (stacked view across all 13 translations with word-level difference highlighting).
-  - **My Study Bible (`/notes`)**: Searchable personal study library for all highlights, verse notes, chapter reflections, and custom tags, synced across devices via Supabase (`study_notes_progress`).
-  - **Study Resources**: Verse **Cross-References** (153k+ OpenBible.info links with live previews), **Parallel Passages** (46 Gospel & Old Testament parallel groups), and opt-in **Study & Reflection Questions** for all 1,189 chapters (enable in Settings).
-  - **Personalization & Reading History (`/settings`)**: Synced reading settings (`profiles` table) including **Sepia** and **OLED Black** themes, 6 custom accent colors, adjustable font family/size/line spacing, an option to skip the pre-reading summary/context card, and a **Recently Read** history strip.
-- **🔍 Bible-Wide Search (`/search`, iOS & Android)**: Full-text keyword and exact-phrase search across Scripture (offline NIV everywhere, downloaded translations offline on mobile, online bolls.life for other translations) or your Saved Verses/Bookmarks/Highlights, with Testament, book, translation, and exact-phrase filters, plus one-tap Read, Memorize, Copy, and Compare actions.
-- **🤝 Community (`/community`, iOS & Android)**: Family/group reading plans, Scripture memory groups, 2-person accountability partnerships, and shareable verse collections synced via Supabase (`supabase/community.sql`).
-  - **Pre-Reading Chapter Guides**: Curated chapter-by-chapter summaries and historical context across all 66 books (1,189 chapters) before reading.
+  - **Pre-Reading Chapter Guides**: Curated chapter-by-chapter summaries and historical context across all 66 books (1,189 chapters) before reading (can be turned off in Settings while keeping `Context` accessible anytime).
   - **Dual Reading Modes**: Toggle seamlessly between **Verse-by-Verse** (one verse per page, bottom progress bar, arrow buttons + Left/Right keyboard navigation) and **Full Chapter** reading, with verse bookmarking in both modes. Your place is kept when switching modes (the current verse in Verse-by-Verse becomes the top of Full Chapter, and vice versa).
+  - **Multi-Select Verse Actions & Read-to-Memorize**: Select one or more verses while reading to **Copy**, **Bookmark**, **Highlight** (5 colors), **Memorize** (opens directly in Scripture Memory preserving the translation), **Share**, **Add Note**, **Compare Translations** (stacked view across all 13 translations with word-level difference highlighting), or view **Cross-References**.
+  - **My Study Bible (`/notes`)**: Searchable personal study library for all highlights, verse notes, chapter reflections, and custom tags, synced across devices via Supabase (`study_notes_progress`).
+  - **Study Resources**: Verse **Cross-References** (153k+ OpenBible.info links with live previews), **Parallel Passages** (46 Gospel & Old Testament parallel groups on the Chapter Guide), and opt-in **Study & Reflection Questions** for all 1,189 chapters (enable in Settings).
+  - **Personalization & Reading History (`/settings`)**: Synced reading settings (`profiles` table) including **Sepia** and **OLED Black** themes, 6 custom accent colors, adjustable font family/size/line spacing, an option to skip the pre-reading summary/context card, and a **Recently Read** history strip.
   - **Progress Tracking & Onboarding**: Interactive overall, OT/NT, and per-book progress bars, a filterable Book Explorer (`All Books`, `Old Testament`, `New Testament`, `Uncompleted Books`, plus search), quick **"Start fresh"** or **"Sign in to sync"** onboarding options alongside initial setup for past read-throughs and already-read books/chapters, an always-visible **"Number of read-throughs"** counter, and a completion celebration pop-up with **"Read Again"** reset.
   - **Dynamic-Width Translation Selector**: Switch between 13 Bible translations with a selector pill that automatically adjusts its width to display the full selected translation name.
   - **Cross-Device Sync (Supabase)**: Instant local storage persistence with optional Supabase account sync across computers and phones, automatically pulling updates on load and when returning to the tab or app.
-  - **Reading Plans**: Pre-made (365/180/60-day In Order, Chronological, and Traditional), **Automatic** (Unread or Full Bible in **In Order**, **Chronological**, or **Traditional** order with zero repeats and no already-read chapters), and **Custom** book-subset plans with length-balanced daily schedules, estimated reading time, delete confirmation, catch-up tools, and Supabase sync.
+  - **Reading Plans**: Pre-made (365/180/60-day In Order, Chronological, and Traditional), **Automatic** (Unread or Full Bible in **In Order**, **Chronological**, or **Traditional** order with zero repeats and no already-read chapters), and **Custom** book-subset plans with length-balanced daily schedules, estimated reading time, shared group plan creation, delete confirmation, **Missed Reading Options** catch-up tools, and Supabase sync.
+- **🔍 Bible-Wide Search (`/search`, iOS & Android)**: Full-text keyword and exact-phrase search across Scripture (offline NIV everywhere, downloaded translations offline on mobile, online bolls.life for other translations) or your Saved Verses/Bookmarks/Highlights, with Testament, book, translation, and exact-phrase filters, plus one-tap Read, Memorize, Copy, and Compare actions.
+- **🤝 Community (`/community`, iOS & Android)**: Family/group reading plans, Scripture memory groups, 2-person accountability partnerships, and shareable verse collections synced via Supabase (`supabase/community.sql`).
 
 ---
 
@@ -67,37 +67,75 @@ bible-station/
 │   ├── 404.html                  # SPA redirect handler for GitHub Pages deep linking
 │   ├── CNAME                     # Custom domain config (biblestation.org)
 │   ├── data/
-│   │   ├── chapter-guides/       # Per-book chapter summaries & curated historical context JSONs (66 books, 1,189 chapters)
-│   │   └── translations/         # Local Bible translation JSON datasets
+│   │   ├── chapter-guides/       # Per-book chapter summaries & historical context JSONs (66 books, 1,189 chapters)
+│   │   ├── cross-refs/           # Per-book OpenBible.info cross-reference JSONs (153k+ links)
+│   │   ├── study-questions/      # Per-book study & reflection questions JSONs (1,189 chapters)
+│   │   └── translations/         # Local NIV 2011 & NIV 1984 Bible JSON datasets
 │   ├── Dark.png                  # Dark-mode favicon
 │   ├── Light.png                 # Light-mode favicon
 │   └── favicon.svg               # Legacy SVG bible icon favicon
 ├── src/
 │   ├── assets/
 │   │   └── styles/
-│   │       └── main.css          # Light/dark design tokens, self-hosted Nunito & Source Serif 4 fonts, reset & utilities
+│   │       └── main.css          # Light/Dark/Sepia/OLED & accent color tokens, fonts, reset & utilities
 │   ├── components/
-│   │   ├── Navbar.vue            # Responsive global top navigation bar with appearance switcher
+│   │   ├── Navbar.vue            # Global top navigation bar (Bible dropdown, Community, Journey, Settings)
+│   │   ├── ChapterReaderModal.vue # Dual-mode reader with verse actions, highlights, notes, cross-refs, parallels & study questions
+│   │   ├── CompareTranslationsModal.vue # Stacked translation comparison with word-level diff highlighting
+│   │   ├── CrossRefsModal.vue    # Live verse cross-references viewer
+│   │   ├── ParallelPassagesModal.vue # Gospel & OT parallel accounts viewer
+│   │   ├── NoteEditorModal.vue   # Verse note & chapter reflection editor with custom tags
+│   │   ├── TodaysReviewCard.vue  # Smart Scripture Review due-verse summary card
+│   │   ├── ReviewSessionModal.vue # SM-2 spaced repetition review modal
+│   │   ├── ChapterMemorizerModal.vue # Progressive cumulative chapter memorization
+│   │   ├── WeakWordsMode.vue     # Practice weak words mode
+│   │   ├── ReadingPlansPanel.vue # Reading plans dashboard, missed-reading options & shared group creation
+│   │   ├── CreateReadingPlanModal.vue # Automatic & Custom plan builder with shared group toggle
+│   │   ├── SyncAccountModal.vue  # Sign In & Create Account modal (email, strength check, confirm password)
 │   │   ├── VerseLandscape.vue    # Procedural SVG landscape backdrop for Home featured scripture card
 │   │   └── AppFooter.vue         # Global application footer
 │   ├── composables/
-│   │   └── useScriptureMemory.js # Core scripture engine & 6 memory game state machines
+│   │   ├── useScriptureMemory.js # Core scripture memory engine
+│   │   ├── useMemorySync.js      # Saved verses, SRS scheduling & Supabase sync
+│   │   ├── useThroughTheBible.js # Bible reading progress, bookmarks & Supabase sync
+│   │   ├── useReadingPlans.js    # Reading plan CRUD, catch-up & Supabase sync
+│   │   ├── useActivity.js        # Daily activity log, streaks & Supabase sync
+│   │   ├── useStudyNotes.js      # Highlights, verse notes, chapter reflections, tags & Supabase sync
+│   │   ├── useSettings.js        # Themes, accent colors, typography, guide/question toggles & reading history
+│   │   └── useCommunity.js       # Groups, accountability partners & shared collections
 │   ├── data/
 │   │   ├── devotionalsData.js    # Devotional articles data
 │   │   ├── feelingsWheelData.js  # Standard 3-tier feelings taxonomy (130 emotions) & verified NIV 2011 scriptures
-│   │   └── feelingsData.js       # Base feelings categories and 240 modern NIV scripture texts
+│   │   ├── feelingsData.js       # Base feelings categories and 240 modern NIV scripture texts
+│   │   ├── parallelPassages.js   # 46 curated Gospel & OT parallel passage groups
+│   │   └── readingPlanData.js    # Pre-made plan definitions, chapter weights & chronological segments
+│   ├── utils/
+│   │   ├── bibleApi.js           # 13 translations, book metadata, reference parser & chapter fetcher
+│   │   ├── bibleSearch.js        # Bible-wide full-text & phrase search engine
+│   │   ├── readingPlanGenerator.js # Length-balanced plan generator & missed-reading calculator
+│   │   ├── srs.js                # SM-2 spaced repetition scheduler, deduplicated mastered verse counter & streak math
+│   │   ├── textDiff.js           # Word-level LCS diffing for Translation Comparison
+│   │   └── supabaseClient.js     # Optional Supabase client bootstrap
 │   ├── router/
 │   │   └── index.js              # Vue Router configuration
 │   ├── views/
-│   │   ├── HomeView.vue          # Landing page & hero
-│   │   ├── DevotionalsView.vue   # Devotionals feed
-│   │   ├── MemoryView.vue        # 6-mode interactive scripture memorizer
+│   │   ├── HomeView.vue          # Landing page & featured scripture hero
+│   │   ├── ThroughTheBibleView.vue # Through the Bible & Reading Plans (/throughthebible)
+│   │   ├── MemoryView.vue        # Interactive scripture memorizer & Smart Review (/memory)
 │   │   ├── PhoneMemoryView.vue   # Dedicated mobile web app scripture memorizer (/memory/mobile)
-│   │   ├── ThroughTheBibleView.vue # Through the Bible reading tracker (/throughthebible)
-│   │   └── VersesForFeelingsView.vue # Categorized verses by emotion
+│   │   ├── SearchView.vue        # Bible-wide search (/search)
+│   │   ├── StudyBibleView.vue    # My Study Bible — highlights, notes & reflections (/notes)
+│   │   ├── JourneyView.vue       # Your Journey spiritual progress insights (/journey)
+│   │   ├── CommunityView.vue     # Groups, accountability partners & shared collections (/community)
+│   │   ├── SettingsView.vue      # Reading personalization, themes & toggles (/settings)
+│   │   ├── DevotionalsView.vue   # Devotionals feed (/devotionals, unlisted)
+│   │   └── VersesForFeelingsView.vue # Feelings wheel (/verses-for-feelings, unlisted)
 │   ├── App.vue                   # Root application component
 │   └── main.js                   # Application entrypoint
-├── agents.md                     # AI Agent Constitutional Rules & Guidelines
+├── supabase/
+│   ├── schema.sql                # Full Supabase schema (progress, memory, plans, activity, study notes, profiles, community)
+│   └── community.sql             # Standalone Phase 8 Community tables, RPCs & RLS policies
+├── GEMINI.md                     # AI Agent Constitutional Rules & Guidelines
 ├── index.html                    # HTML entry point with SPA redirect decoder
 ├── package.json                  # Project dependencies and npm scripts
 ├── spec.md                       # Comprehensive Application Specification
@@ -147,11 +185,11 @@ npm run preview
 
 ---
 
-### Cross-Device Sync Setup (Optional — Through the Bible & Scripture Memorizer)
+### Cross-Device Sync & Community Setup (Optional — Supabase)
 
-To sync `/throughthebible` progress, read-through counts, and bookmarks—as well as `/memory` and `/memory/mobile` saved verses, memorization status, and review progress—across your computers and phone:
+To sync reading progress, reading plans, saved memory verses & spaced repetition schedules, streaks & activity, personal highlights/notes/reflections, reading settings & history, and Community features across Web, iOS, and Android:
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Open the **SQL Editor** in Supabase and run the contents of [`supabase/schema.sql`](supabase/schema.sql).
+2. Open the **SQL Editor** in Supabase and run [`supabase/schema.sql`](supabase/schema.sql) (which includes `through_the_bible_progress`, `scripture_memory_progress`, `reading_plans_progress`, `user_activity_progress`, `study_notes_progress`, `profiles`, and the Community tables/RPCs from [`supabase/community.sql`](supabase/community.sql)).
 3. Copy your Project URL and `anon` public key from **Project Settings → API**:
    - For local development, create a `.env.local` file with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
    - For GitHub Pages deployment, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as **Repository Secrets** in GitHub (**Settings → Secrets and variables → Actions**).
@@ -189,10 +227,11 @@ Deployments are fully automated via GitHub Actions on every commit to the `main`
 Available inside **Read Through the Bible** (`/throughthebible` → **Reading Plans** tab, or `/reading-plans`) on the website and inside the **Read Bible** tab on both the iOS and Android apps:
 
 - **9 Pre-made Plans** (all 1,189 chapters, zero repeats, balanced by chapter word count): **Bible in a Year (365d)**, **Bible in 6 Months (180d)**, and **Bible in 2 Months (60d)** — each in **In Order**, **Chronological**, and **Traditional** (OT + NT + evenly spaced Psalms & Proverbs) styles.
-- **Automatic Plan Creator**: Build a length-balanced plan from **unread chapters** or the **full Bible**, ordered canonically or chronologically, with a live daily pace preview (e.g., `"About 5 chapters each day"`).
+- **Automatic Plan Creator**: Build a length-balanced plan from **unread chapters** or the **full Bible**, ordered canonically, chronologically, or traditionally, with a live daily pace preview (chapters/day and estimated minutes/day).
 - **Custom Plan Creator**: Pick any subset of books, choose your duration, and optionally sort chosen chapters in **Bible Order** or **Chronological Order**.
+- **Shared Group Plans**: Any created plan can optionally be shared immediately as a **Community Group Reading Plan** with a unique 6-character invite code.
 - **Two-Way Progress**: Checking off chapters or days in a Reading Plan also marks them read in Through the Bible.
-- **Plan Management**: Delete any reading plan (even unfinished or your sole active plan) with a confirmation dialog that preserves Through the Bible read marks, and use **Catch Up** when behind schedule to shift your next unread day to today.
+- **Plan Management**: Delete any reading plan (even unfinished or your sole active plan) with a confirmation dialog that preserves Through the Bible read marks, and use **Missed Reading Options** anytime previous days have unread chapters to read both today, shift dates, or redistribute unread chapters.
 - **Cloud Sync**: Run the `reading_plans_progress` SQL block in `supabase/schema.sql` inside your Supabase project's SQL Editor to enable sync across web, iOS, and Android.
 
 ---
@@ -200,7 +239,7 @@ Available inside **Read Through the Bible** (`/throughthebible` → **Reading Pl
 ## 📋 Governance & Specifications
 
 - **[spec.md](spec.md)**: Exhaustive functional and technical specification detailing all system behavior, components, and game algorithms.
-- **[agents.md](agents.md)**: Constitutional rules and operational mandates governing AI coding agents on this codebase.
+- **[GEMINI.md](GEMINI.md)**: Constitutional rules and operational mandates governing AI coding agents on this codebase.
 
 ---
 
