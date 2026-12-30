@@ -115,3 +115,33 @@ create policy "Users can update own activity"
   for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Personal Study Bible (Highlights, Verse Notes, Chapter Reflections & Tags)
+create table if not exists public.study_notes_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  highlights jsonb not null default '{}'::jsonb,
+  notes jsonb not null default '{}'::jsonb,
+  reflections jsonb not null default '{}'::jsonb,
+  tags jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.study_notes_progress enable row level security;
+
+grant select, insert, update on table public.study_notes_progress to authenticated;
+
+create policy "Users can view own study notes"
+  on public.study_notes_progress
+  for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own study notes"
+  on public.study_notes_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own study notes"
+  on public.study_notes_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

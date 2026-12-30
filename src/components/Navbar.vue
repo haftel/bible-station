@@ -1,14 +1,23 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Sun, TrendingUp } from '@lucide/vue'
+import { useMemorySync } from '@/composables/useMemorySync'
 
-const links = [
-  ['/', 'Home', House],
-  ['/memory', 'Memory', Brain],
-  ['/throughthebible', 'Reading', BookOpenText],
-  ['/journey', 'Journey', TrendingUp],
-  ['/verses-for-feelings', 'Feelings', Heart],
-]
+const { user, initSync } = useMemorySync()
+onMounted(() => { initSync() })
+
+const links = computed(() => {
+  const base = [
+    ['/', 'Home', House],
+    ['/memory', 'Memory', Brain],
+    ['/throughthebible', 'Reading', BookOpenText],
+  ]
+  if (user.value) {
+    base.push(['/journey', 'Journey', TrendingUp])
+  }
+  base.push(['/verses-for-feelings', 'Feelings', Heart])
+  return base
+})
 const modes = [['light', Sun], ['system', Monitor], ['dark', Moon]]
 const root = document.documentElement
 const appearance = ref(root.dataset.theme || 'system')

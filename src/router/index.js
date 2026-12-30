@@ -71,6 +71,12 @@ const routes = [
     meta: { title: 'Your Journey - Bible Station' }
   },
   {
+    path: '/notes',
+    name: 'StudyBible',
+    component: () => import('@/views/StudyBibleView.vue'),
+    meta: { title: 'My Study Bible - Bible Station' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

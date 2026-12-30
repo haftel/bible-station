@@ -23,6 +23,11 @@
               </svg>
             </div>
 
+            <router-link to="/notes" class="ttb-action-pill">
+              <span>Notes</span>
+              <span v-if="studyItemCount" class="ttb-badge-count">{{ studyItemCount }}</span>
+            </router-link>
+
             <button type="button" class="ttb-action-pill" @click="showBookmarks = true">
               <span>Bookmarks</span>
               <span v-if="bookmarks.length" class="ttb-badge-count">{{ bookmarks.length }}</span>
@@ -338,6 +343,7 @@ import { useRoute } from 'vue-router'
 import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
 import { useThroughTheBible } from '@/composables/useThroughTheBible'
 import { useReadingPlans } from '@/composables/useReadingPlans'
+import { useStudyNotes } from '@/composables/useStudyNotes'
 import {
   chapterKey,
   getMissedReadingInfo,
@@ -603,8 +609,20 @@ const handleOpenBookmark = (bm) => {
   openChapter(book, bm.chapter, bm.verse)
 }
 
+const {
+  activeHighlights,
+  activeNotes,
+  activeReflections,
+  initSync: initStudySync,
+  pullFromSupabase: pullStudyFromSupabase
+} = useStudyNotes()
+
+const studyItemCount = computed(
+  () => activeHighlights.value.length + activeNotes.value.length + activeReflections.value.length
+)
+
 const handleSyncNow = async () => {
-  await Promise.all([pullFromSupabase(), pullPlansFromSupabase()])
+  await Promise.all([pullFromSupabase(), pullPlansFromSupabase(), pullStudyFromSupabase()])
 }
 
 const onVisibilityOrFocus = () => {
@@ -613,8 +631,22 @@ const onVisibilityOrFocus = () => {
   checkForMissedReadingPlan()
 }
 
+const openFromQueryIfPresent = () => {
+  const qBook = route.query?.book
+  const qChap = parseInt(String(route.query?.chapter || ''), 10)
+  const qVerse = parseInt(String(route.query?.verse || '1'), 10) || 1
+  if (qBook && !Number.isNaN(qChap)) {
+    const found = ALL_BOOKS.find(b => b.id === String(qBook).toUpperCase())
+    if (found && qChap >= 1 && qChap <= found.chapters) {
+      openChapter(found, qChap, qVerse)
+    }
+  }
+}
+
 onMounted(async () => {
+  openFromQueryIfPresent()
   await initSync()
+  await initStudySync()
   if (user.value) {
     await pullPlansFromSupabase()
   }

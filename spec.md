@@ -91,7 +91,7 @@ graph TD
   1. `Home` (`/`)
   2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
   3. `Reading` (`/throughthebible`)
-  4. `Journey` (`/journey`)
+  4. `Journey` (`/journey`, shown in the navbar only when signed in)
   5. `Feelings` (`/verses-for-feelings`)
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
@@ -403,3 +403,20 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 ### 7.2 Your Journey Screen (`/journey` -> `src/views/JourneyView.vue`, iOS `JourneyView.swift`, Android `JourneyScreen.kt`)
 - Headline cards: **Day Streak** (with flame icon and best streak), **Chapters Read** (lifetime across read-throughs), and **Verses Mastered** (counting individual verses inside mastered ranges, e.g., `Psalm 23:1-6` = 6 verses).
 - **Bible Completion** progress bar (`%`), **Books Completed** (`X / 66`), **Read Throughs**, **Memory Reviews**, and a calm 14-day rhythm strip.
+
+---
+
+## 8. Read-to-Memorize, Personal Study Bible & Translation Comparison
+
+### 8.1 Multi-Select Verse Actions (`ChapterReaderModal.vue`, iOS `ChapterReaderView.swift`, Android `ChapterReaderScreen.kt`)
+- In **Full Chapter** mode, tapping verses selects one or multiple verses and opens a floating action bar; in **Verse-by-Verse** mode, a compact action strip operates on the current verse.
+- **Actions**: **Copy**, **Bookmark**, **Highlight** (5 colors: yellow, green, blue, pink, purple), **Memorize** (opens the selected passage directly in Memorize while preserving the current reader translation), **Share**, **Add Note**, and **Compare Translations**.
+
+### 8.2 Highlights, Verse Notes & Chapter Reflections ("My Study Bible")
+- Local storage key: `bible_station_study_v1`. Supabase table `public.study_notes_progress` (`highlights`, `notes`, `reflections`, `tags`, `updated_at`) with RLS policies and per-item `updatedAt` merge using `deleted: true` tombstones.
+- Highlights render across all translations in both reader modes. Verse notes and chapter reflections support custom tags.
+- **My Study Bible** (`/notes` -> `StudyBibleView.vue`, iOS `StudyBibleView.swift`, Android `StudyBibleScreen.kt`) provides full-text search and filters by type, highlight color, tag, and book, with one-tap deep linking back into the chapter reader.
+
+### 8.3 Translation Comparison (`CompareTranslationsModal.vue`, `src/utils/textDiff.js`)
+- Vertically stacks the selected passage across chosen translations (defaults to NIV, ESV, KJV, NLT, NASB, CSB; toggleable across all 13).
+- Uses word-level LCS diffing (`diffVerseWords`) to optionally highlight wording differences against a chosen base translation, with per-translation **Copy** and **Memorize** actions.
