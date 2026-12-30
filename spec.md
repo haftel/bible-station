@@ -93,7 +93,8 @@ graph TD
   3. `Reading` (`/throughthebible`)
   4. `Search` (`/search`)
   5. `Journey` (`/journey`, shown in the navbar only when signed in)
-  6. `Feelings` (`/verses-for-feelings`)
+  6. `Community` (`/community`, shown in the navbar only when signed in)
+  7. `Feelings` (`/verses-for-feelings`)
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
@@ -476,8 +477,24 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 
 ### 12.2 Parallel Passages (`ParallelPassagesModal.vue`, `src/data/parallelPassages.js`)
 - 46 curated parallel account groups spanning the four Gospels, 1–2 Samuel / 1–2 Kings ↔ 1–2 Chronicles, Ten Commandments, Psalm 18 ↔ 2 Samuel 22, and prophetic parallels.
-- Displays a **Parallels** pill in the reader header whenever the active chapter belongs to a parallel group, opening a side-by-side (desktop) or stacked (mobile) comparison with direct chapter navigation.
+- Displays a **Parallels** pill on the Chapter Guide (Summary & Historical Context) screen whenever the active chapter belongs to a parallel group (hidden during regular reading views), opening a side-by-side (desktop) or stacked (mobile) comparison with direct chapter navigation.
 
 ### 12.3 Study & Reflection Questions (`public/data/study-questions/<BOOK>.json`)
 - 4 contextual study/reflection questions for every one of the 1,189 Bible chapters, **off by default** (`settings.showStudyQuestions = false`) and enabled in Settings.
 - Rendered at the end of each chapter in the reader with a direct **Journal Answers** action opening the Chapter Reflection editor.
+
+---
+
+## 13. Community Features (`/community` -> `CommunityView.vue`, iOS `CommunityView.swift`, Android `CommunityScreen.kt`)
+
+### 13.1 Supabase Schema (`supabase/community.sql` & `supabase/schema.sql`)
+- Tables: `public.community_groups` (`reading` | `memory` | `accountability`), `public.community_members`, and `public.shared_collections`, with RLS policies and `security definer` RPCs (`create_community_group`, `join_community_group`, `create_shared_collection`, `get_shared_collection`).
+
+### 13.2 Group Types & Shared Collections
+- **Family / Group Reading Plans (`reading`)**: Share a reading plan (copied from an existing plan or pre-made plan) via a 6-character invite code; members check off daily chapters (syncing with Through the Bible) and view each other's daily status and overall progress.
+- **Scripture Memory Groups (`memory`)**: Share verses into a group list, import any group verse into personal Saved Verses, and view a friendly encouragement board of unique verses mastered and streaks.
+- **Accountability Partners (`accountability`)**: 2-member partnership (enforced server-side) displaying each partner's streak, whether they were in the Word today, and daily chapters/reviews.
+- **Shared Verse Collections**: Bundle selected Saved Verses into a shareable 6-character code; anyone signed in can preview and import individual verses or the full collection.
+
+### 13.3 Deduplicated Mastered Verse Counting
+- `countMasteredVerses` deduplicates individual verse keys (`BOOKID:chapter:verse`) across all mastered passages (e.g., `Psalm 1:1-4` + `Psalm 1:2` counts as **4** unique verses, not 5).

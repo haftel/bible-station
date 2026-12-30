@@ -190,12 +190,31 @@ export const countIndividualVerses = (reference) => {
   return 1
 }
 
+/**
+ * Counts unique individual verses across all mastered passages.
+ * "Psalm 1:1-4" + "Psalm 1:2" = 4 (overlaps are not double counted, regardless of translation).
+ */
 export const countMasteredVerses = (verses) => {
   if (!Array.isArray(verses)) return 0
-  return verses.reduce((sum, v) => {
-    if (normalizeStatus(v.status) !== 'mastered') return sum
-    return sum + countIndividualVerses(v.reference)
-  }, 0)
+  const keys = new Set()
+  for (const v of verses) {
+    if (normalizeStatus(v.status) !== 'mastered') continue
+    const parsed = parseBibleReference(v.reference)
+    if (!parsed) {
+      keys.add(`custom:${String(v.reference || '').trim().toLowerCase().replace(/\s+/g, ' ')}`)
+      continue
+    }
+    if (parsed.isFullChapter) {
+      keys.add(`${parsed.id}:${parsed.chapter}:*`)
+      continue
+    }
+    const start = parsed.startVerse
+    const end = Math.max(start, parsed.endVerse || start)
+    for (let n = start; n <= end; n++) {
+      keys.add(`${parsed.id}:${parsed.chapter}:${n}`)
+    }
+  }
+  return keys.size
 }
 
 /**

@@ -35,7 +35,7 @@
           </div>
 
           <button
-            v-if="parallelGroups.length > 0"
+            v-if="parallelGroups.length > 0 && stage === 'guide'"
             type="button"
             class="ttb-guide-pill"
             @click="showParallelsModal = true"
