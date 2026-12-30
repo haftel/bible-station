@@ -91,8 +91,9 @@ graph TD
   1. `Home` (`/`)
   2. `Memory` (`/memory`, also highlighted when on `/memory/mobile`)
   3. `Reading` (`/throughthebible`)
-  4. `Journey` (`/journey`, shown in the navbar only when signed in)
-  5. `Feelings` (`/verses-for-feelings`)
+  4. `Search` (`/search`)
+  5. `Journey` (`/journey`, shown in the navbar only when signed in)
+  6. `Feelings` (`/verses-for-feelings`)
 - **Appearance Switcher**: Segmented 3-button toggle (`Light`, `System`, `Dark` with `Sun`, `Monitor`, `Moon` icons) that sets `document.documentElement.dataset.theme` and persists to `localStorage` (`bible_station_appearance_mode`).
 - **Unlisted Routes**: `/devotionals` and `/memory/mobile` are not listed in the global navigation bar; `/devotionals` remains live and accessible by direct URL, and `/memory/mobile` is linked from `/memory` and accessible by direct URL.
 - **Active Route Highlighting**: Active link indicated with pill-shaped highlight (`color-mix(in srgb, var(--accent-color) 11%, transparent)`) and `--accent-color` text.
@@ -438,3 +439,11 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 
 ### 9.3 Reading History
 - Stores the last 30 visited chapters (`readingHistory` inside `profiles.settings`, merged across devices by newest `visitedAt`) and displays a **Recently Read** strip in Read Through the Bible (and Today on mobile).
+
+---
+
+## 10. Bible-Wide Search (`/search` -> `SearchView.vue`, iOS `SearchView.swift`, Android `SearchScreen.kt`)
+
+- Full-text keyword and exact-phrase search (`src/utils/bibleSearch.js`, `BibleSearchService.swift`, `BibleSearchService.kt`) with ranking (exact phrase > tight word proximity > canonical order) and highlighted snippet terms.
+- **Filters**: Old/New Testament, specific book, exact phrase (or `"quoted"` queries), translation (all 13: NIV 2011/1984 offline everywhere; downloaded translations offline on iOS/Android; other translations online via bolls.life `/v2/find/`), and **Saved Verses Only** (searches Saved Memory Verses, Bookmarks, and Highlights).
+- **Result Actions**: **Read** (jumps to chapter & verse), **Memorize** (preserves translation), **Copy**, and **Compare Translations**.

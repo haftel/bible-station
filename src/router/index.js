@@ -83,6 +83,12 @@ const routes = [
     meta: { title: 'Settings - Bible Station' }
   },
   {
+    path: '/search',
+    name: 'Search',
+    component: () => import('@/views/SearchView.vue'),
+    meta: { title: 'Bible Search - Bible Station' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }
