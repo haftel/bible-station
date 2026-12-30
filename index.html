@@ -10,7 +10,13 @@
     <script>
       try {
         const mode = localStorage.getItem('bible_station_appearance_mode')
-        if (['light', 'dark'].includes(mode)) document.documentElement.dataset.theme = mode
+        if (['light', 'dark', 'sepia', 'oled'].includes(mode)) document.documentElement.dataset.theme = mode
+        const raw = localStorage.getItem('bible_station_settings_v1')
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          const acc = parsed?.settings?.accentColor
+          if (acc && acc !== 'indigo') document.documentElement.dataset.accent = acc
+        }
       } catch {}
     </script>
     <!-- SPA redirect decode script for clean GitHub Pages deep linking -->

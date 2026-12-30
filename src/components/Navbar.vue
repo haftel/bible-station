@@ -1,10 +1,15 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Sun, TrendingUp } from '@lucide/vue'
+import { computed, onMounted } from 'vue'
+import { BookOpen, BookOpenText, Brain, Heart, House, Monitor, Moon, Settings, Sun, TrendingUp } from '@lucide/vue'
 import { useMemorySync } from '@/composables/useMemorySync'
+import { useSettings } from '@/composables/useSettings'
 
 const { user, initSync } = useMemorySync()
-onMounted(() => { initSync() })
+const { settings, initSync: initSettingsSync, updateSettings } = useSettings()
+onMounted(() => {
+  initSync()
+  initSettingsSync()
+})
 
 const links = computed(() => {
   const base = [
@@ -19,11 +24,9 @@ const links = computed(() => {
   return base
 })
 const modes = [['light', Sun], ['system', Monitor], ['dark', Moon]]
-const root = document.documentElement
-const appearance = ref(root.dataset.theme || 'system')
+const appearance = computed(() => settings.value.appearance || 'system')
 function select(mode) {
-  appearance.value = root.dataset.theme = mode
-  try { localStorage.setItem('bible_station_appearance_mode', mode) } catch {}
+  updateSettings({ appearance: mode })
 }
 </script>
 
@@ -39,11 +42,16 @@ function select(mode) {
           <component :is="icon" :size="18" />{{ label }}
         </router-link>
       </nav>
-      <div class="modes" role="group" aria-label="Appearance">
-        <button v-for="[mode, icon] in modes" :key="mode" :title="`Use ${mode} appearance`"
-          :aria-label="`Use ${mode} appearance`" :aria-pressed="appearance === mode" @click="select(mode)">
-          <component :is="icon" :size="17" />
-        </button>
+      <div class="right-controls">
+        <div class="modes" role="group" aria-label="Appearance">
+          <button v-for="[mode, icon] in modes" :key="mode" :title="`Use ${mode} appearance`"
+            :aria-label="`Use ${mode} appearance`" :aria-pressed="appearance === mode" @click="select(mode)">
+            <component :is="icon" :size="17" />
+          </button>
+        </div>
+        <router-link to="/settings" class="settings-icon-btn" title="Reading & Personalization Settings" aria-label="Settings">
+          <Settings :size="18" />
+        </router-link>
       </div>
     </div>
   </header>
@@ -61,6 +69,9 @@ nav a { padding: 9px 16px; border-radius: 24px; font-size: 15px; font-weight: 60
 nav a:hover, .modes button:hover { color: var(--accent-color); }
 .router-link-active:not(.brand), .selected { background: color-mix(in srgb, var(--accent-color) 11%, transparent); color: var(--accent-color); }
 .modes { padding: 4px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 24px; }
+.right-controls { display: flex; align-items: center; gap: 8px; }
+.settings-icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-light); }
+.settings-icon-btn:hover, .settings-icon-btn.router-link-active { color: var(--accent-color); border-color: var(--accent-color); }
 button { display: grid; place-items: center; border: none; background: transparent; color: var(--text-light); border-radius: 18px; width: 34px; height: 30px; cursor: pointer; }
 button[aria-pressed=true] { color: var(--accent-color); background: var(--elevated); box-shadow: var(--shadow-sm); }
 @media(min-width: 761px) and (max-width: 925px) {

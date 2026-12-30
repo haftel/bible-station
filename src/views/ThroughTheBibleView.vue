@@ -99,6 +99,22 @@
             </div>
           </div>
         </div>
+
+        <!-- Recently Read History Strip -->
+        <div v-if="readingHistory.length > 0" class="ttb-recent-strip">
+          <span class="ttb-recent-label">Recently Read:</span>
+          <div class="ttb-recent-pills">
+            <button
+              v-for="item in readingHistory.slice(0, 10)"
+              :key="`${item.bookId}:${item.chapter}`"
+              type="button"
+              class="ttb-recent-pill"
+              @click="openHistoryItem(item)"
+            >
+              {{ item.bookName }} {{ item.chapter }}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -344,6 +360,7 @@ import { ALL_BOOKS, TOTAL_CHAPTERS, TRANSLATIONS } from '@/utils/bibleApi'
 import { useThroughTheBible } from '@/composables/useThroughTheBible'
 import { useReadingPlans } from '@/composables/useReadingPlans'
 import { useStudyNotes } from '@/composables/useStudyNotes'
+import { useSettings } from '@/composables/useSettings'
 import {
   chapterKey,
   getMissedReadingInfo,
@@ -621,8 +638,19 @@ const studyItemCount = computed(
   () => activeHighlights.value.length + activeNotes.value.length + activeReflections.value.length
 )
 
+const {
+  readingHistory,
+  initSync: initSettingsSync,
+  pullFromSupabase: pullSettingsFromSupabase
+} = useSettings()
+
+const openHistoryItem = (item) => {
+  const book = ALL_BOOKS.find(b => b.id === item.bookId)
+  if (book) openChapter(book, item.chapter, 1)
+}
+
 const handleSyncNow = async () => {
-  await Promise.all([pullFromSupabase(), pullPlansFromSupabase(), pullStudyFromSupabase()])
+  await Promise.all([pullFromSupabase(), pullPlansFromSupabase(), pullStudyFromSupabase(), pullSettingsFromSupabase()])
 }
 
 const onVisibilityOrFocus = () => {
@@ -647,6 +675,7 @@ onMounted(async () => {
   openFromQueryIfPresent()
   await initSync()
   await initStudySync()
+  await initSettingsSync()
   if (user.value) {
     await pullPlansFromSupabase()
   }
@@ -1292,5 +1321,41 @@ watch(onboarded, (isNowOnboarded) => {
   border-radius: var(--radius-md);
   font-weight: 500;
   cursor: pointer;
+}
+/* Recently Read Strip */
+.ttb-recent-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.ttb-recent-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.ttb-recent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ttb-recent-pill {
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  border-radius: var(--radius-full);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ttb-recent-pill:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
 }
 </style>

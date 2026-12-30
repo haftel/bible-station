@@ -350,10 +350,12 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchChapterVerses, TRANSLATIONS } from '@/utils/bibleApi'
 import { useStudyNotes, HIGHLIGHT_COLORS } from '@/composables/useStudyNotes'
+import { useSettings } from '@/composables/useSettings'
 import NoteEditorModal from '@/components/NoteEditorModal.vue'
 import CompareTranslationsModal from '@/components/CompareTranslationsModal.vue'
 
 const router = useRouter()
+const { settings: userSettings, recordChapterVisit } = useSettings()
 const {
   tags: studyTags,
   getHighlight,
@@ -749,10 +751,15 @@ watch(
     }
     resumeVerseNum = null
     clearSelection()
-    stage.value = 'guide'
+    recordChapterVisit(props.book.id, props.book.name, props.chapter)
+    const shouldShowGuide = userSettings.value.autoShowChapterGuide !== false
+    stage.value = shouldShowGuide ? 'guide' : 'reading'
     verses.value = []
     verseIndex.value = 0
     loadGuide()
+    if (!shouldShowGuide) {
+      loadChapter()
+    }
   },
   { immediate: true }
 )
@@ -1451,6 +1458,18 @@ onUnmounted(() => {
   color: var(--text-main);
   line-height: 1.55;
   white-space: pre-wrap;
+}
+
+.ttb-verse-text {
+  font-family: var(--reader-font-family, var(--scripture-font));
+  font-size: var(--reader-font-size, 1.3rem);
+  line-height: var(--reader-line-height, 1.75);
+}
+
+.ttb-full-verse-text {
+  font-family: var(--reader-font-family, var(--scripture-font));
+  font-size: var(--reader-font-size, 1.12rem);
+  line-height: var(--reader-line-height, 1.7);
 }
 
 .ttb-reader-toast {

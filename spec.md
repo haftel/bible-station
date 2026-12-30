@@ -420,3 +420,21 @@ Table `public.reading_plans_progress` (defined in `supabase/schema.sql`) with RL
 ### 8.3 Translation Comparison (`CompareTranslationsModal.vue`, `src/utils/textDiff.js`)
 - Vertically stacks the selected passage across chosen translations (defaults to NIV, ESV, KJV, NLT, NASB, CSB; toggleable across all 13).
 - Uses word-level LCS diffing (`diffVerseWords`) to optionally highlight wording differences against a chosen base translation, with per-translation **Copy** and **Memorize** actions.
+
+---
+
+## 9. Today Dashboard (iOS & Android Only), Personalization & Reading History
+
+### 9.1 Today Dashboard (Native Mobile Only)
+- First tab (`Today`) on iOS (`TodayView.swift`) and Android (`TodayScreen.kt`), omitted from the website.
+- Displays time-of-day greeting (with optional display name), formatted date, streak badge (linking to Your Journey), **Today's Reading** card from the active reading plan (or last-read fallback), **Scripture Memory** card with due count and **Start Review**, quick actions (**Memorize** / **Read Chapter**), and **Recently Read** strip.
+
+### 9.2 Personalization & Reading Settings (`/settings` -> `SettingsView.vue`, iOS & Android `SyncAndSettingsSheet`)
+- Local key: `bible_station_settings_v1`. Synced to Supabase `public.profiles` (`user_id`, `display_name`, `settings jsonb`, `updated_at`) with RLS.
+- **Themes**: `System`, `Light`, `Dark`, **Sepia** (`#f4ecd8`), and **OLED Black** (`#000000`).
+- **Accent Colors**: 6 presets (`indigo`, `teal`, `sage`, `rose`, `amber`, `slate`).
+- **Reader Typography**: Font family (`Serif` / `Sans`), 5 font sizes (`1..5`), and 3 line spacings (`compact`, `normal`, `relaxed`).
+- **Pre-Reading Guide Toggle**: `autoShowChapterGuide` (default `true`); turning it off jumps straight into Scripture text while keeping the `Context` button accessible.
+
+### 9.3 Reading History
+- Stores the last 30 visited chapters (`readingHistory` inside `profiles.settings`, merged across devices by newest `visitedAt`) and displays a **Recently Read** strip in Read Through the Bible (and Today on mobile).
